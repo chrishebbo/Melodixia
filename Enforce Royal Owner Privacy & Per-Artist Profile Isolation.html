@@ -1,0 +1,2888 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07070c" />
+  <title>Melodixia — Open Music Platform &amp; Creator Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#07070c',
+              900: '#0d0e16',
+              800: '#151725',
+              700: '#1f2236'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Base dark styling and glassmorphism tokens */
+    body {
+      background-color: #07070c;
+      color: #f4f4f8;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(21, 23, 37, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .gold-glass {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(180, 83, 9, 0.08));
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .royal-glass {
+      background: linear-gradient(135deg, rgba(163, 230, 53, 0.16), rgba(16, 185, 129, 0.09));
+      border: 1px solid rgba(163, 230, 53, 0.42);
+    }
+    .hero-glow {
+      background: radial-gradient(circle at 18% 15%, rgba(99, 102, 241, 0.24), transparent 45%),
+                  radial-gradient(circle at 82% 20%, rgba(16, 185, 129, 0.16), transparent 42%),
+                  radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.12), transparent 50%);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07070c; }
+    ::-webkit-scrollbar-thumb { background: #262940; border-radius: 999px; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-indigo-500 selection:text-white pb-36">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="sticky top-0 z-40 glass border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <!-- Platform Brand Identity -->
+      <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchSpace('discover')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-600 to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <span class="font-black text-white text-base tracking-tighter">M</span>
+        </div>
+        <div>
+          <span class="font-extrabold text-base sm:text-lg tracking-tight text-white">Melodixia</span>
+          <span class="block text-[10px] text-zinc-400 font-mono leading-none">MUSIC &amp; CREATOR PLATFORM</span>
+        </div>
+      </div>
+
+      <!-- Desktop Space Navigation (Discover, Bands, Artists) -->
+      <nav class="hidden md:flex items-center bg-obsidian-950/90 p-1 rounded-2xl border border-white/10">
+        <button type="button" onclick="switchSpace('discover')" id="space-btn-discover" class="px-4 py-1.5 rounded-xl text-xs font-bold transition">
+          Discover
+        </button>
+        <button type="button" onclick="switchSpace('band')" id="space-btn-band" class="px-4 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+          <span>Bands</span>
+          <span id="nav-band-count" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-mono">3</span>
+        </button>
+        <button type="button" onclick="switchSpace('indie')" id="space-btn-indie" class="px-4 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+          <span>Artists</span>
+          <span id="nav-indie-count" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-mono">3</span>
+        </button>
+      </nav>
+
+      <!-- Right Header Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
+        <button type="button" onclick="installPwaApp()" id="pwa-install-btn" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/35 text-indigo-200 text-xs font-bold transition">
+          ⬇ Install App
+        </button>
+        <button type="button" onclick="openOwnerQueuesModal()" id="owner-queue-btn" class="hidden px-2.5 py-1.5 rounded-xl bg-lime-500/25 text-lime-200 border border-lime-400/50 text-xs font-extrabold hover:bg-lime-500/35 transition">
+          👑 Admin (<span id="pending-total-count">0</span>)
+        </button>
+        <button type="button" onclick="openPlusModal()" id="header-plus-btn" class="px-3 py-1.5 rounded-xl gold-glass text-amber-300 text-xs font-bold hover:brightness-110 transition">
+          ✦ Plans &amp; VIP
+        </button>
+        <!-- Current User Single-Role Pill (No other roles exposed in header) -->
+        <button type="button" onclick="openProfileStudioModal('profile')" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
+          <span id="top-avatar" class="w-6 h-6 rounded-full bg-indigo-600 text-[10px] font-bold flex items-center justify-center text-white overflow-hidden">GL</span>
+          <div class="hidden sm:flex flex-col items-start text-left leading-tight">
+            <span id="top-username" class="font-bold text-xs text-white flex items-center gap-1">Guest Listener</span>
+            <span id="top-role-pill" class="text-[10px] font-mono text-zinc-400">Free Listener</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MODERATION SANCTION BANNER ==================== -->
+  <div id="moderation-status-banner" class="hidden max-w-6xl mx-auto px-3 sm:px-6 pt-4">
+    <div id="moderation-status-box" class="p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div id="moderation-status-text" class="text-xs font-semibold"></div>
+      <button type="button" onclick="openProfileStudioModal('profile')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white shrink-0">
+        Account Settings
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== SPACE 1: DISCOVER ==================== -->
+  <main id="space-discover" class="max-w-6xl mx-auto px-3 sm:px-6 pt-6 space-y-8">
+    <section class="rounded-3xl glass hero-glow p-6 sm:p-10 border border-white/10 relative overflow-hidden">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-bold">
+              OPEN MUSIC COMMUNITY • WHISH MONEY PAYMENTS
+            </span>
+            <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+              $0 FREE FOR CREATORS
+            </span>
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">
+            Where Independent Music Comes Alive.
+          </h1>
+          <p class="text-zinc-300 text-sm sm:text-base leading-relaxed">
+            Discover tracks, vault demos, and bands across Melodixia. Open any artist’s profile to browse their creations and book their personal services via Whish Money.
+          </p>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button type="button" id="discover-join-creator-btn" onclick="openCreatorApplyModal()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-extrabold text-xs transition">
+              + Join as Artist ($0 Free)
+            </button>
+            <button type="button" onclick="switchSpace('band')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition">
+              Explore Bands &amp; Collectives →
+            </button>
+            <button type="button" onclick="installPwaApp()" id="hero-install-btn" class="sm:hidden px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition">
+              ⬇ Install App
+            </button>
+          </div>
+        </div>
+
+        <!-- Listener & Artist Subscription Summary Card -->
+        <div class="p-5 rounded-2xl gold-glass max-w-sm w-full space-y-3 shrink-0">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-amber-300 uppercase tracking-wider">✦ Listener &amp; Artist Plans</span>
+            <span class="text-xs font-mono font-bold text-emerald-300">Whish Money</span>
+          </div>
+          <p class="text-xs text-zinc-300 leading-relaxed">
+            Dedicated plans for <strong>Listeners</strong> and <strong>Artists</strong> with 100% free entry tiers, early drops, and 48-hour Whish refund protection.
+          </p>
+          <button type="button" onclick="openPlusModal()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian-950 font-extrabold text-xs transition">
+            Compare Listener &amp; Artist Plans
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tracks & Vault Drops -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Trending Releases &amp; Vault Drops</h2>
+          <p class="text-xs text-zinc-400">Stream public singles or unlock Vault &amp; Sooner Drop releases.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <input type="text" id="discover-search" oninput="renderDiscoverTracks()" placeholder="Search songs, artists, lyrics..." class="px-3.5 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500 w-44 sm:w-56" />
+          <select id="discover-filter" onchange="renderDiscoverTracks()" class="px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-zinc-200 focus:outline-none">
+            <option value="all">All Releases</option>
+            <option value="public">Public Singles</option>
+            <option value="plus">✦ Vault &amp; Sooner Drops</option>
+          </select>
+        </div>
+      </div>
+      <div id="discover-tracks-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- ==================== SPACE 2: BANDS & COLLECTIVES ==================== -->
+  <main id="space-band" class="hidden max-w-6xl mx-auto px-3 sm:px-6 pt-6 space-y-8">
+    <section class="rounded-3xl glass p-6 sm:p-10 border border-amber-500/25 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-2xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold">
+          BANDS &amp; COLLECTIVES • SEPARATE FROM SOLO PROFILES
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-black text-white">Bands &amp; Music Groups</h1>
+        <p class="text-zinc-300 text-sm sm:text-base">
+          Every band and duo on Melodixia gets its own collective card, lineup, releases, and direct connection flow.
+        </p>
+      </div>
+      <button type="button" onclick="openCreateBandModal()" class="px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-obsidian-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 shrink-0 transition">
+        + Register / Form a Band (Free)
+      </button>
+    </section>
+
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Active Bands &amp; Collectives</h2>
+          <p class="text-xs sm:text-sm text-zinc-400">Browse lineups, listen to live sessions, or connect with bands.</p>
+        </div>
+        <span id="creator-bands-count" class="text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-500/20 px-3 py-1 rounded-full self-start">
+          3 Active Bands
+        </span>
+      </div>
+      <div id="creator-bands-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <section class="space-y-3">
+      <h3 class="text-lg font-extrabold text-white">Band Releases &amp; Live Room Sessions</h3>
+      <div id="band-tracks-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- ==================== SPACE 3: ARTISTS & CREATORS ==================== -->
+  <main id="space-indie" class="hidden max-w-6xl mx-auto px-3 sm:px-6 pt-6 space-y-8">
+    <section class="rounded-3xl glass p-6 sm:p-10 border border-emerald-500/25 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-2xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+          100% FREE FOR CREATORS • DIRECT WHISH PAYOUTS
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-black text-white">Artists &amp; Creators</h1>
+        <p class="text-zinc-300 text-sm sm:text-base">
+          Open any artist’s profile to view their creations, press <strong>Services</strong> to browse and book via their own Whish Money number, or manage your private inbox.
+        </p>
+      </div>
+      <button type="button" id="indie-join-creator-btn" onclick="openCreatorApplyModal()" class="px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 shrink-0 transition">
+        + Join as a Creator (Free)
+      </button>
+      <button type="button" id="indie-my-profile-btn" onclick="openMyOwnArtistProfile()" class="hidden px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-indigo-500/20 shrink-0 transition">
+        ★ Open My Artist Profile &amp; Inbox
+      </button>
+    </section>
+
+    <!-- Artist Detail View (Shown when an artist is selected) -->
+    <div id="indie-detail-view" class="hidden space-y-4">
+      <button type="button" onclick="closeIndieDetail()" class="text-xs font-bold text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
+        ← Back to All Artists
+      </button>
+      <div id="indie-detail-content"></div>
+    </div>
+
+    <!-- Artists Directory Grid -->
+    <section id="indie-directory-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></section>
+  </main>
+
+  <!-- ==================== UNIFIED 4-TAB BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 glass border-t border-white/10">
+    <div class="max-w-lg mx-auto grid grid-cols-4 py-2 px-2">
+      <button type="button" onclick="switchSpace('discover')" id="mob-nav-discover" class="flex flex-col items-center justify-center py-1 rounded-xl text-indigo-400 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+        <span class="text-[11px] font-bold">Discover</span>
+      </button>
+      <button type="button" onclick="switchSpace('band')" id="mob-nav-band" class="flex flex-col items-center justify-center py-1 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[11px] font-bold">Bands</span>
+      </button>
+      <button type="button" onclick="switchSpace('indie')" id="mob-nav-indie" class="flex flex-col items-center justify-center py-1 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+        <span class="text-[11px] font-bold">Artists</span>
+      </button>
+      <button type="button" onclick="openProfileStudioModal('profile')" id="mob-nav-profile" class="flex flex-col items-center justify-center py-1 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
+        <span id="bottom-nav-avatar" class="w-5 h-5 mb-0.5 rounded-full bg-indigo-600 text-[9px] font-bold flex items-center justify-center text-white overflow-hidden">GL</span>
+        <span class="text-[11px] font-bold">Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== STICKY MINI AUDIO PLAYER ==================== -->
+  <div id="mini-player" class="hidden fixed bottom-16 inset-x-0 z-30 glass border-t border-white/10 px-4 py-2.5">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="togglePlayPause()" id="player-play-btn" class="w-9 h-9 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shrink-0 font-bold text-xs">
+          ❚❚
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <p id="player-title" class="text-xs sm:text-sm font-bold text-white truncate">Track Title</p>
+            <span id="player-badge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-mono">✦ EXCLUSIVE</span>
+          </div>
+          <p id="player-artist" class="text-[11px] text-zinc-400 truncate">Artist Name</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="player-time" class="text-[11px] font-mono text-zinc-400">0:00 / 0:20</span>
+        <button type="button" onclick="closePlayer()" class="text-zinc-400 hover:text-white text-xs px-2 py-1">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: SEPARATE LISTENER & ARTIST PLANS + 48H REFUND ==================== -->
+  <div id="plus-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-3xl max-w-2xl w-full p-6 sm:p-8 border border-amber-500/35 space-y-5 relative my-6">
+      <button type="button" onclick="closeModal('plus-modal')" class="absolute top-5 right-5 text-zinc-400 hover:text-white text-sm">✕</button>
+
+      <div class="space-y-1">
+        <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold">SEPARATE SUBSCRIPTIONS • WHISH MONEY</span>
+        <h3 class="text-2xl font-black text-white">Listener &amp; Artist Memberships</h3>
+        <p class="text-xs text-zinc-300">Separate plans for Listeners and Artists, including 100% free access tiers, sooner updates, and 48-hour Whish refund protection.</p>
+      </div>
+
+      <!-- Audience Switcher -->
+      <div class="grid grid-cols-3 gap-2 bg-obsidian-950 p-1 rounded-xl border border-white/10">
+        <button type="button" onclick="switchPlusAudience('listener')" id="plan-aud-listener" class="py-2 rounded-lg bg-amber-500 text-obsidian-950 text-xs font-extrabold">
+          🎧 Listener Plans
+        </button>
+        <button type="button" onclick="switchPlusAudience('artist')" id="plan-aud-artist" class="py-2 rounded-lg text-zinc-400 hover:text-white text-xs font-bold">
+          🎤 Artist Plans
+        </button>
+        <button type="button" onclick="switchPlusAudience('refund')" id="plan-aud-refund" class="py-2 rounded-lg text-zinc-400 hover:text-white text-xs font-bold">
+          ↩ 48h Refund
+        </button>
+      </div>
+
+      <!-- LISTENER TIERS -->
+      <div id="plus-view-listener" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-4 rounded-2xl bg-obsidian-950/85 border border-white/15 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-white">Free Listener</span>
+                <span class="text-sm font-mono font-bold text-emerald-400">$0 / mo</span>
+              </div>
+              <p class="text-[11px] text-zinc-400">Open access to stream public music and explore creators for free.</p>
+              <ul class="text-[11px] text-zinc-200 space-y-1 pt-1">
+                <li>• Stream all public tracks &amp; band sessions</li>
+                <li>• Browse artists, bands &amp; creator services</li>
+                <li>• Customize your listener profile</li>
+              </ul>
+            </div>
+            <button type="button" onclick="activateFreeTier('listener')" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-extrabold">
+              Use Free Listener ($0)
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-obsidian-950/85 border border-amber-400/35 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-amber-300">Listener Vault Pass</span>
+                <span class="text-sm font-mono font-bold text-white">$4 / mo</span>
+              </div>
+              <p class="text-[11px] text-zinc-400">Unlock vault demos, sooner updates &amp; gold VIP perks.</p>
+              <ul class="text-[11px] text-zinc-200 space-y-1 pt-1">
+                <li>• Stream vault demos &amp; unreleased cuts</li>
+                <li>• ⚡ Sooner updates &amp; early single access</li>
+                <li>• ✦ Gold VIP badge &amp; avatar frames</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectPlanForCheckout('Listener Vault Pass ($4/mo)', 'plus')" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian-950 text-xs font-extrabold">
+              Select Vault Pass
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl gold-glass space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-amber-200">Listener VIP+ Supporter</span>
+                <span class="text-sm font-mono font-bold text-white">$8 / mo</span>
+              </div>
+              <p class="text-[11px] text-zinc-300">Full supporter access to vault archives &amp; priority drops.</p>
+              <ul class="text-[11px] text-zinc-100 space-y-1 pt-1">
+                <li>• Everything in Listener Vault Pass</li>
+                <li>• Full session cuts &amp; early drop alerts</li>
+                <li>• ✦ Gold VIP badge + Diamond/Solar frames</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectPlanForCheckout('Listener VIP+ Supporter ($8/mo)', 'plus')" class="w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-obsidian-950 text-xs font-extrabold">
+              Select VIP+ Supporter
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ARTIST TIERS -->
+      <div id="plus-view-artist" class="hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-4 rounded-2xl bg-obsidian-950/85 border border-emerald-400/25 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-white">Free Artist</span>
+                <span class="text-sm font-mono font-bold text-emerald-400">$0 / mo</span>
+              </div>
+              <p class="text-[11px] text-zinc-400">Publish tracks and manage your private inbox for free.</p>
+              <ul class="text-[11px] text-zinc-200 space-y-1 pt-1">
+                <li>• Free artist profile, socials &amp; band creation</li>
+                <li>• Upload &amp; play MP3/WAV/M4A/OGG tracks</li>
+                <li>• Private booking inbox &amp; own Whish number</li>
+              </ul>
+            </div>
+            <button type="button" onclick="activateFreeTier('creator')" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold">
+              Use Free Artist ($0)
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-obsidian-950/85 border border-emerald-400/35 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-emerald-300">Creator Pro</span>
+                <span class="text-sm font-mono font-bold text-white">$6 / mo</span>
+              </div>
+              <p class="text-[11px] text-zinc-400">Publish vault &amp; early drops with direct Whish bookings.</p>
+              <ul class="text-[11px] text-zinc-200 space-y-1 pt-1">
+                <li>• Everything in Free Artist</li>
+                <li>• Vault &amp; ⚡ Sooner Drop release tiers</li>
+                <li>• Custom services &amp; direct Whish payouts</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectPlanForCheckout('Artist Creator Pro ($6/mo)', 'creator')" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 text-xs font-extrabold">
+              Select Creator Pro
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-500/15 to-indigo-500/10 border border-emerald-400/45 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-emerald-200">Studio Spotlight</span>
+                <span class="text-sm font-mono font-bold text-white">$12 / mo</span>
+              </div>
+              <p class="text-[11px] text-zinc-300">Featured creator showcase, services &amp; VIP frame perks.</p>
+              <ul class="text-[11px] text-zinc-100 space-y-1 pt-1">
+                <li>• Everything in Creator Pro</li>
+                <li>• Priority visibility in Artists roster</li>
+                <li>• VIP frame perks &amp; multi-service cards</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectPlanForCheckout('Artist Studio Spotlight ($12/mo)', 'creator')" class="w-full py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-obsidian-950 text-xs font-extrabold">
+              Select Studio Spotlight
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- WHISH MONEY CHECKOUT FORM (CASH REMOVED, SECONDARY METHOD OPTIONAL) -->
+      <div id="plus-checkout-panel" class="p-4 rounded-2xl bg-obsidian-950/90 border border-white/10 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-mono uppercase text-zinc-400">Selected Plan:</span>
+            <span id="selected-plan-label" class="ml-1.5 text-xs font-extrabold text-amber-300">Listener Vault Pass ($4/mo)</span>
+          </div>
+          <button type="button" onclick="copyWhishNumber('70669606')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/35 text-emerald-300 text-[11px] font-mono font-bold">
+            Whish: 70 669 606 (Copy)
+          </button>
+        </div>
+        <p class="text-[11px] text-zinc-400">
+          Primary payment: <strong>Whish Money (70 669 606)</strong>. Additional methods are optional and can be left blank.
+        </p>
+        <form onsubmit="submitPlusActivation(event)" class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-300 mb-1">Your Whish Number / Ref *</label>
+              <input type="text" id="plus-whish-ref" required placeholder="e.g., 71 234 567 or Ref #8821" class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Future / Secondary Method (Optional)</label>
+              <input type="text" id="plus-alt-method" placeholder="Optional — leave blank if Whish only" class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white focus:outline-none" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian-950 font-extrabold text-xs sm:text-sm transition">
+            Confirm Whish Transfer &amp; Activate Plan
+          </button>
+        </form>
+      </div>
+
+      <!-- 48-HOUR REFUND REQUEST VIEW -->
+      <div id="plus-view-refund" class="hidden space-y-4">
+        <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 space-y-1">
+          <h4 class="text-xs font-bold text-rose-300">48-Hour Mistaken Payment / Refund Request</h4>
+          <p class="text-[11px] text-zinc-300 leading-relaxed">
+            Sent a Whish transfer by mistake within 48 hours? Enter your Whish number so the Royal Owner can process your refund via Whish Money.
+          </p>
+        </div>
+        <form onsubmit="submitRefundRequest(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Your Whish Phone Number *</label>
+            <input type="text" id="refund-whish-phone" required placeholder="e.g., 71 234 567" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white focus:outline-none focus:border-rose-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Reason / Transfer Note (Optional)</label>
+            <input type="text" id="refund-reason" placeholder="Optional note..." class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white focus:outline-none focus:border-rose-400" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm transition">
+            Submit 48h Refund Request
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: FREE CREATOR APPLICATION ==================== -->
+  <div id="creator-apply-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-emerald-500/35 space-y-5 relative my-6">
+      <button type="button" onclick="closeModal('creator-apply-modal')" class="absolute top-5 right-5 text-zinc-400 hover:text-white text-sm">✕</button>
+      <div>
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">$0 FREE FOR CREATORS</span>
+        <h3 class="text-2xl font-black text-white mt-1">Join Melodixia as an Artist</h3>
+        <p class="text-xs text-zinc-300">Fill out only the links, Whish number, and starter service you want—optional fields can stay blank.</p>
+      </div>
+      <form onsubmit="submitCreatorApplication(event)" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Stage / Artist Name *</label>
+            <input type="text" id="apply-stage-name" required placeholder="e.g., Nadia Karam" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Primary Genre (Optional)</label>
+            <input type="text" id="apply-genre" placeholder="e.g., Indie Pop / Acoustic" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Artist Bio (Optional)</label>
+          <textarea id="apply-bio" rows="2" placeholder="Optional bio..." class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-emerald-300 mb-1">Your Whish Money Number (Optional)</label>
+            <input type="text" id="apply-whish" placeholder="e.g., 70 123 456" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-300 mb-1">Starter Service &amp; Price (Optional)</label>
+            <input type="text" id="apply-starter-service" placeholder="e.g., Custom Hook — $20" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-pink-300 mb-1">Instagram (Optional)</label>
+            <input type="text" id="apply-instagram" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-cyan-300 mb-1">TikTok (Optional)</label>
+            <input type="text" id="apply-tiktok" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-rose-300 mb-1">YouTube (Optional)</label>
+            <input type="text" id="apply-youtube" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-emerald-300 mb-1">Spotify (Optional)</label>
+            <input type="text" id="apply-spotify" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-fuchsia-300 mb-1">Apple Music (Optional)</label>
+            <input type="text" id="apply-apple" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-orange-300 mb-1">SoundCloud (Optional)</label>
+            <input type="text" id="apply-soundcloud" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Collab / Availability Note (Optional)</label>
+          <input type="text" id="apply-availability" placeholder="e.g., Open for Features & Vocals" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-extrabold text-xs sm:text-sm transition">
+          Submit Free Creator Application
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: EDITABLE PROFILE, SERVICES & STUDIO ==================== -->
+  <div id="profile-studio-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="glass rounded-3xl max-w-xl w-full p-5 sm:p-8 border border-white/15 space-y-5 relative my-4 sm:my-8">
+      <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3 flex-wrap">
+        <button type="button" onclick="backToMainMenuFromProfile()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-zinc-200 flex items-center gap-1.5 transition">
+          <span>← Back to Main Menu</span>
+        </button>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="switchProfileModalTab('profile')" id="pm-tab-profile" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">My Profile</button>
+          <button type="button" onclick="switchProfileModalTab('services')" id="pm-tab-services" class="px-3 py-1.5 rounded-xl text-zinc-400 hover:text-white text-xs font-bold">My Services &amp; Whish</button>
+          <button type="button" onclick="switchProfileModalTab('deliveries')" id="pm-tab-deliveries" class="px-3 py-1.5 rounded-xl text-zinc-400 hover:text-white text-xs font-bold">My Deliveries</button>
+          <button type="button" onclick="switchProfileModalTab('studio')" id="pm-tab-studio" class="px-3 py-1.5 rounded-xl text-zinc-400 hover:text-white text-xs font-bold">Publish Track</button>
+        </div>
+      </div>
+
+      <!-- TAB A: MY PROFILE -->
+      <form id="pm-view-profile" onsubmit="saveActiveUserProfile(event)" class="space-y-4">
+        <div id="prof-avatar-card" class="p-4 rounded-2xl bg-obsidian-950 border border-white/10 space-y-3 transition">
+          <div class="flex items-center gap-4">
+            <div id="prof-preview-avatar" class="w-16 h-16 rounded-2xl bg-indigo-600 text-white font-black text-xl flex items-center justify-center shrink-0 overflow-hidden border border-white/15 shadow-lg">
+              GL
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-white">Profile Photo or Melodixia Avatar</span>
+                <span id="prof-own-role-badge" class="px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-zinc-200 text-[10px] font-bold">Free Listener</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer transition">
+                  Upload from Gallery
+                  <input type="file" id="prof-photo-upload" accept="image/*" onchange="handleGalleryAvatarUpload(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="resetAvatarToInitials()" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 text-[11px] font-semibold">
+                  Use Initials
+                </button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="block text-[10px] font-mono uppercase text-zinc-400 mb-2">Or Pick an App Avatar:</span>
+            <div id="built-in-avatars-grid" class="grid grid-cols-6 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Perks, Avatar Frames & Sooner Updates -->
+        <div class="p-4 rounded-2xl gold-glass space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-black text-amber-300 uppercase tracking-wider">✦ Profile Perks &amp; Avatar Frames</span>
+              <p class="text-[11px] text-zinc-300">Choose your avatar frame &amp; sooner update alerts.</p>
+            </div>
+            <button type="button" id="prof-unlock-perks-btn" onclick="closeModal('profile-studio-modal'); openPlusModal();" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian-950 text-[11px] font-extrabold shrink-0 transition">
+              View Plans
+            </button>
+          </div>
+          <div id="prof-frames-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" onclick="selectProfileFrame('none')" id="frame-btn-none" class="py-2 px-2 rounded-xl bg-obsidian-950/80 border border-white/10 text-[11px] font-bold text-zinc-300">
+              Standard
+            </button>
+            <button type="button" onclick="selectProfileFrame('gold')" id="frame-btn-gold" class="py-2 px-2 rounded-xl bg-obsidian-950/80 border border-amber-400/40 text-[11px] font-bold text-amber-300">
+              ✦ Gold VIP
+            </button>
+            <button type="button" onclick="selectProfileFrame('royal')" id="frame-btn-royal" class="hidden py-2 px-2 rounded-xl bg-obsidian-950/80 border border-lime-400/50 text-[11px] font-bold text-lime-300 shadow-sm shadow-lime-500/20">
+              👑 Royal Owner
+            </button>
+            <button type="button" onclick="selectProfileFrame('diamond')" id="frame-btn-diamond" class="py-2 px-2 rounded-xl bg-obsidian-950/80 border border-cyan-400/40 text-[11px] font-bold text-cyan-300">
+              💎 Diamond Aura
+            </button>
+            <button type="button" onclick="selectProfileFrame('solar')" id="frame-btn-solar" class="py-2 px-2 rounded-xl bg-obsidian-950/80 border border-rose-400/40 text-[11px] font-bold text-rose-300">
+              🔥 Solar Flare
+            </button>
+          </div>
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-obsidian-950/70 border border-white/10 cursor-pointer">
+            <span class="text-[11px] text-zinc-200 font-semibold">⚡ Sooner Updates &amp; Early Drop Alerts</span>
+            <input type="checkbox" id="prof-sooner-updates" class="accent-lime-400 w-4 h-4 rounded" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Display / Artist Name *</label>
+            <input type="text" id="prof-edit-name" oninput="updateProfilePreviewAvatar()" required class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Badge Theme Color</label>
+            <select id="prof-edit-color" onchange="updateProfilePreviewAvatar()" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-white">
+              <option value="bg-indigo-600">Indigo</option>
+              <option value="bg-emerald-500">Emerald</option>
+              <option value="bg-amber-500">Gold</option>
+              <option value="bg-rose-500">Crimson</option>
+              <option value="bg-violet-600">Violet</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Mobile Number (Optional)</label>
+            <input type="tel" id="prof-edit-phone" placeholder="Optional" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Email Address (Optional)</label>
+            <input type="email" id="prof-edit-email" placeholder="Optional" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Bio / Tagline (Optional)</label>
+          <textarea id="prof-edit-bio" rows="2" placeholder="Optional bio..." class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-white"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Availability / Status Note (Optional)</label>
+          <input type="text" id="prof-edit-status" placeholder="Optional status..." class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+        </div>
+
+        <!-- Optional Social & Streaming Links -->
+        <div class="p-3.5 rounded-2xl bg-obsidian-950 border border-white/10 space-y-2.5">
+          <span class="block text-[10px] font-mono uppercase text-zinc-400">Social &amp; Streaming Links (Optional — Fill Only What You Use)</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-pink-300 mb-1">Instagram</label>
+              <input type="text" id="prof-edit-instagram" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-cyan-300 mb-1">TikTok</label>
+              <input type="text" id="prof-edit-tiktok" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-rose-300 mb-1">YouTube</label>
+              <input type="text" id="prof-edit-youtube" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-emerald-300 mb-1">Spotify</label>
+              <input type="text" id="prof-edit-spotify" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-fuchsia-300 mb-1">Apple Music</label>
+              <input type="text" id="prof-edit-apple" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-orange-300 mb-1">SoundCloud</label>
+              <input type="text" id="prof-edit-soundcloud" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] text-zinc-300 mb-1">X (Twitter) / Website</label>
+              <input type="text" id="prof-edit-x" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="toggleSessionSwitcher()" class="text-[11px] text-zinc-500 hover:text-zinc-300 underline">
+            Account Switch &amp; Founder Login
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+            Save Profile Changes
+          </button>
+        </div>
+
+        <!-- Discreet Account Session Drawer -->
+        <div id="discreet-session-box" class="hidden p-3.5 rounded-2xl bg-obsidian-950 border border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono uppercase text-zinc-400">Switch Demo Account</span>
+            <span id="current-session-label" class="text-[10px] font-mono text-indigo-300">Free Listener</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+            <button type="button" onclick="switchRole('listener'); openProfileStudioModal('profile');" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-zinc-200 text-left">Free Listener</button>
+            <button type="button" onclick="switchRole('plus'); openProfileStudioModal('profile');" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-[11px] font-semibold text-amber-300 text-left">✦ Listener VIP</button>
+            <button type="button" onclick="switchRole('creator'); openProfileStudioModal('profile');" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-[11px] font-semibold text-emerald-300 text-left">Artist (Maya Haddad)</button>
+          </div>
+          <div class="pt-2 border-t border-white/10 flex flex-col sm:flex-row gap-2">
+            <input type="password" id="founder-passcode-input" placeholder="Founder Passcode (CHRIS2026)" class="flex-1 px-3 py-1.5 rounded-lg bg-obsidian-900 border border-white/10 text-xs text-white focus:outline-none focus:border-lime-400" />
+            <button type="button" onclick="verifyFounderPasscodeLogin()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-lime-500/25 border border-white/15 hover:border-lime-400/40 text-xs font-bold text-zinc-200 hover:text-lime-200 shrink-0 transition">
+              Founder Sign-In
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- TAB B: MY SERVICES & WHISH PAYOUTS -->
+      <div id="pm-view-services" class="hidden space-y-4">
+        <div id="services-locked-notice" class="hidden p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+          <p class="text-xs text-amber-200 font-bold">Creator Services &amp; Whish Payouts</p>
+          <p class="text-[11px] text-zinc-300">Join as an Artist ($0 free) to add your own services, set your own Whish Money number, and receive bookings in your private inbox.</p>
+          <button type="button" onclick="closeModal('profile-studio-modal'); openCreatorApplyModal();" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-obsidian-950 text-xs font-bold">Join as Artist ($0 Free)</button>
+        </div>
+
+        <div id="creator-services-editor" class="space-y-4">
+          <div class="p-4 rounded-2xl bg-obsidian-950 border border-emerald-500/25 space-y-2.5">
+            <span class="text-xs font-extrabold text-emerald-300">My Direct Whish Payout &amp; Future Methods</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-zinc-300 mb-1">My Whish Money Number</label>
+                <input type="text" id="my-whish-number" placeholder="e.g., 76 812 904" class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Additional Method (Optional / Coming Soon)</label>
+                <input type="text" id="my-extra-payment" placeholder="Optional — leave blank if Whish only" class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+              </div>
+            </div>
+            <button type="button" onclick="saveMyCreatorPayoutSettings()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 text-xs font-extrabold">
+              Save Payout Details
+            </button>
+          </div>
+
+          <form onsubmit="addMyCreatorService(event)" class="p-4 rounded-2xl bg-obsidian-950 border border-white/10 space-y-2.5">
+            <span class="text-xs font-extrabold text-white">Add a New Service</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" id="new-svc-title" required placeholder="Service title (e.g., Acoustic Feature)" class="px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+              <input type="text" id="new-svc-price" required placeholder="Price (e.g., $30)" class="px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+            </div>
+            <input type="text" id="new-svc-desc" placeholder="Short description (optional)..." class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+              + Add Service to My Profile
+            </button>
+          </form>
+
+          <div class="space-y-2">
+            <h4 class="text-xs font-mono uppercase text-zinc-400">My Active Services (Inline Editable)</h4>
+            <div id="my-services-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB B2: MY RECEIVED DELIVERIES -->
+      <div id="pm-view-deliveries" class="hidden space-y-4">
+        <div class="p-4 rounded-2xl bg-obsidian-950 border border-emerald-500/25 space-y-1">
+          <h4 class="text-xs font-extrabold text-emerald-300">📦 Completed &amp; Delivered Services</h4>
+          <p class="text-[11px] text-zinc-400">View and download finished tracks, lyrics, or project files delivered by artists through Melodixia.</p>
+        </div>
+        <div id="my-deliveries-list" class="space-y-3"></div>
+      </div>
+
+      <!-- TAB C: PUBLISH TRACK -->
+      <div id="pm-view-studio" class="hidden space-y-4">
+        <div id="studio-locked-notice" class="hidden p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+          <p class="text-xs text-amber-200 font-semibold">Want to publish your own songs on Melodixia?</p>
+          <p class="text-[11px] text-zinc-300">Creators publish for free! Apply as an Artist to unlock track uploads and your own artist page.</p>
+          <button type="button" onclick="closeModal('profile-studio-modal'); openCreatorApplyModal();" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-obsidian-950 text-xs font-bold">Join as Artist ($0 Free)</button>
+        </div>
+
+        <form id="studio-publish-form" onsubmit="publishNewTrack(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-zinc-300 mb-1">Song Title *</label>
+              <input type="text" id="pub-title" required placeholder="e.g., Midnight Echoes" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-300 mb-1">Release Space</label>
+              <select id="pub-space" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white">
+                <option value="discover">Discover Feed (Main Catalog)</option>
+                <option value="band">Bands &amp; Collectives</option>
+                <option value="indie">Artist Profile Roster</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-zinc-300 mb-1">Genre / Vibe Tag (Optional)</label>
+              <input type="text" id="pub-genre" placeholder="e.g., Acoustic • R&B" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-300 mb-1">Access Tier</label>
+              <select id="pub-tier" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white">
+                <option value="public">Public Release (Free)</option>
+                <option value="plus">✦ Vault Exclusive</option>
+                <option value="early">⚡ Sooner Update (Early Drop)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Lyrics / Story Snippet (Optional)</label>
+            <textarea id="pub-lyrics" rows="2" placeholder="Optional lyrics or note..." class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Upload Audio Track (MP3, WAV, M4A, OGG)</label>
+            <label class="flex items-center justify-between gap-2 w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-dashed border-indigo-400/40 hover:border-indigo-400 cursor-pointer transition">
+              <span id="pub-audio-label" class="text-xs text-zinc-300 truncate">Choose MP3 or WAV audio file (optional demo synth if skipped)...</span>
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold shrink-0">Browse Audio</span>
+              <input type="file" id="pub-audio-file" accept=".mp3,.wav,.m4a,.ogg,audio/*" onchange="handlePublishAudioSelect(event)" class="hidden" />
+            </label>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+            Publish to Melodixia
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: ROYAL OWNER ADMIN COMMAND PANEL ==================== -->
+  <div id="owner-queues-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-3xl max-w-2xl w-full p-6 sm:p-8 border border-lime-400/40 space-y-6 relative my-6">
+      <button type="button" onclick="closeModal('owner-queues-modal')" class="absolute top-5 right-5 text-zinc-400 hover:text-white text-sm">✕</button>
+      <div>
+        <span class="px-2.5 py-0.5 rounded-full bg-lime-500/20 border border-lime-400/45 text-lime-300 text-[11px] font-bold">👑 ROYAL OWNER COMMAND • CHRIS HEBBO</span>
+        <h3 class="text-2xl font-black text-white mt-1">VIP Gifting, Subscriptions &amp; Moderation</h3>
+      </div>
+
+      <!-- 1. Gift Free VIP + Custom Free-Text Duration + Instant Revoke -->
+      <div class="p-4 rounded-2xl royal-glass space-y-3">
+        <div>
+          <h4 class="text-xs font-black text-lime-300 uppercase tracking-wider">🎁 Gift Free VIP ($0 Complimentary)</h4>
+          <p class="text-[11px] text-zinc-200">Enter any custom duration or note (e.g., Lifetime, 1 Year, 6 Months, Until Next Release) and revoke anytime.</p>
+        </div>
+        <form onsubmit="giftFreeVipToUser(event)" class="space-y-2.5">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="gift-vip-target" required placeholder="Recipient name or handle" class="flex-1 px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/15 text-xs text-white focus:outline-none focus:border-lime-400" />
+            <input type="text" id="gift-vip-duration" required value="Lifetime" placeholder="Duration (e.g., Lifetime)" class="sm:w-48 px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/15 text-xs text-lime-200 font-semibold focus:outline-none focus:border-lime-400" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 text-obsidian-950 text-xs font-extrabold shrink-0 transition">
+              🎁 Gift VIP
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-mono text-zinc-300">Quick Chips:</span>
+            <button type="button" onclick="setGiftDuration('Lifetime')" class="px-2 py-0.5 rounded-md bg-lime-500/20 hover:bg-lime-500/30 border border-lime-400/35 text-[10px] text-lime-200 font-bold">Lifetime</button>
+            <button type="button" onclick="setGiftDuration('1 Year')" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/15 border border-white/10 text-[10px] text-zinc-200 font-semibold">1 Year</button>
+            <button type="button" onclick="setGiftDuration('6 Months')" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/15 border border-white/10 text-[10px] text-zinc-200 font-semibold">6 Months</button>
+            <button type="button" onclick="setGiftDuration('3 Months')" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/15 border border-white/10 text-[10px] text-zinc-200 font-semibold">3 Months</button>
+            <button type="button" onclick="setGiftDuration('30 Days')" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/15 border border-white/10 text-[10px] text-zinc-200 font-semibold">30 Days</button>
+            <button type="button" onclick="setGiftDuration('Until Next Release')" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/15 border border-white/10 text-[10px] text-zinc-200 font-semibold">Until Next Release</button>
+          </div>
+        </form>
+        <div id="gifted-vips-list" class="space-y-1.5 pt-1"></div>
+      </div>
+
+      <!-- 2. Active Subscriptions Management -->
+      <div class="p-4 rounded-2xl bg-obsidian-950/90 border border-amber-400/30 space-y-2.5">
+        <h4 class="text-xs font-mono uppercase text-amber-300 font-bold">Active Subscriptions (Revoke • Refund • Cancel)</h4>
+        <div id="owner-subscriptions-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 3. Community Moderation -->
+      <div class="p-4 rounded-2xl bg-obsidian-950/90 border border-rose-500/30 space-y-3">
+        <div>
+          <h4 class="text-xs font-mono uppercase text-rose-300 font-bold">Community Moderation (Warn • Kick • Ban • Reinstate)</h4>
+          <p class="text-[11px] text-zinc-400">Enforce platform rules against toxicity or abuse—warn, kick, or ban users and reinstate whenever needed.</p>
+        </div>
+        <form onsubmit="applyModerationAction(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input type="text" id="mod-target-name" required placeholder="User / Artist name" class="sm:col-span-2 px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+          <select id="mod-action-type" class="px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white font-bold">
+            <option value="Warned">⚠ Warn</option>
+            <option value="Kicked">👢 Kick</option>
+            <option value="Banned">🔨 Ban</option>
+          </select>
+          <button type="submit" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">
+            Apply
+          </button>
+          <input type="text" id="mod-reason" placeholder="Reason (optional, e.g., Toxic behavior / spam)" class="sm:col-span-4 px-3 py-1.5 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+        </form>
+        <div id="moderation-records-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- 4. Pending Free Creator Applications -->
+      <div class="space-y-2.5">
+        <h4 class="text-xs font-mono uppercase text-emerald-300 font-bold">Pending Free Creator Applications</h4>
+        <div id="pending-creators-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 5. 48-Hour Whish Refund Requests -->
+      <div class="space-y-2.5">
+        <h4 class="text-xs font-mono uppercase text-rose-300 font-bold">48-Hour Whish Refund Requests</h4>
+        <div id="pending-refunds-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: BOOK A CREATOR SERVICE (WHISH-FIRST) ==================== -->
+  <div id="booking-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-3xl max-w-md w-full p-6 sm:p-8 border border-indigo-500/35 space-y-5 relative my-6">
+      <button type="button" onclick="closeModal('booking-modal')" class="absolute top-5 right-5 text-zinc-400 hover:text-white text-sm">✕</button>
+      <div>
+        <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[11px] font-bold">DIRECT CREATOR BOOKING • WHISH MONEY</span>
+        <h3 id="book-service-title" class="text-xl font-black text-white mt-1">Service Name</h3>
+        <p id="book-artist-name" class="text-xs text-zinc-400">Artist Name</p>
+        <div class="flex items-center justify-between gap-2 mt-2 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+          <span id="book-service-price" class="text-xs font-mono text-emerald-300 font-bold">$25</span>
+          <span id="book-artist-whish" class="text-xs font-mono text-white font-bold">Whish: 70 669 606</span>
+        </div>
+      </div>
+      <form onsubmit="submitCreatorBooking(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Your Name *</label>
+          <input type="text" id="book-client-name" required placeholder="Your name or artist name" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Your Whish / Contact Number *</label>
+          <input type="text" id="book-client-contact" required placeholder="e.g., 71 555 019" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Payment Method</label>
+          <select id="book-payment-method" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white">
+            <option value="Whish Money">Whish Money (Primary)</option>
+            <option value="Whish Money + Optional Future Method Note">Whish Money + Optional Future Method Note</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Project Notes / Reference (Optional)</label>
+          <textarea id="book-notes" rows="3" placeholder="Optional song idea, beat link, or details..." class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-extrabold text-xs sm:text-sm transition">
+          Send Booking to Artist Inbox
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: CREATE / REGISTER A BAND ==================== -->
+  <div id="create-band-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-amber-500/35 space-y-5 relative my-6">
+      <button type="button" onclick="closeModal('create-band-modal')" class="absolute top-5 right-5 text-zinc-400 hover:text-white text-sm">✕</button>
+      <div>
+        <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold">FREE BAND &amp; COLLECTIVE PAGE</span>
+        <h3 class="text-2xl font-black text-white mt-1">Form a Band on Melodixia</h3>
+        <p class="text-xs text-zinc-300">Enter your band name and any optional lineup, bio, or social links you want right now.</p>
+      </div>
+      <form onsubmit="submitNewCreatorBand(event)" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Band / Duo Name *</label>
+            <input type="text" id="band-create-name" required placeholder="e.g., The Cedar Echoes" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Band Genre (Optional)</label>
+            <input type="text" id="band-create-genre" placeholder="e.g., Indie Rock • Trio" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Band Members (Optional)</label>
+          <input type="text" id="band-create-members" placeholder="e.g., Maya (Vocals), Rami (Guitar)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Band Bio (Optional)</label>
+          <textarea id="band-create-bio" rows="2" placeholder="Optional band bio..." class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-pink-300 mb-1">Instagram (Optional)</label>
+            <input type="text" id="band-create-instagram" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-cyan-300 mb-1">TikTok (Optional)</label>
+            <input type="text" id="band-create-tiktok" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-rose-300 mb-1">YouTube (Optional)</label>
+            <input type="text" id="band-create-youtube" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-emerald-300 mb-1">Spotify (Optional)</label>
+            <input type="text" id="band-create-spotify" placeholder="Optional" class="w-full px-3 py-1.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Gig / Status Note (Optional)</label>
+          <input type="text" id="band-create-status" placeholder="e.g., Open for Live Gigs" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-white" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian-950 font-extrabold text-xs sm:text-sm transition">
+          Create Band Page (Free)
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast" class="hidden fixed top-16 right-4 z-50 glass border border-emerald-400/40 text-emerald-200 text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl"></div>
+
+  <script>
+    // ==================== PWA MANIFEST & SERVICE WORKER ====================
+    let deferredPwaPrompt = null;
+
+    (function initPwaSupport() {
+      try {
+        const manifestData = {
+          name: 'Melodixia — Music Platform & Creator Hub',
+          short_name: 'Melodixia',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#07070c',
+          theme_color: '#07070c',
+          description: 'Open music community, artist booking inboxes, Whish Money payments, and independent bands.',
+          icons: [
+            {
+              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%234f46e5'/%3E%3Ctext x='96' y='124' text-anchor='middle' font-size='96' font-weight='900' fill='white' font-family='Arial'%3EM%3C/text%3E%3C/svg%3E",
+              sizes: '192x192',
+              type: 'image/svg+xml'
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          const swCode = `
+            self.addEventListener('install', e => self.skipWaiting());
+            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', event => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (e) {
+        // Ignore PWA registration restrictions in sandboxed environments
+      }
+    })();
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      document.getElementById('pwa-install-btn').classList.remove('hidden');
+      document.getElementById('hero-install-btn').classList.remove('hidden');
+    });
+
+    function installPwaApp() {
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        deferredPwaPrompt.userChoice.finally(() => {
+          deferredPwaPrompt = null;
+        });
+      } else {
+        showToast('In Google Chrome: open menu ⋮ → "Cast, save, and share" → "Install page as app".');
+      }
+    }
+
+    // ==================== BUILT-IN APP AVATARS ====================
+    const appAvatars = [
+      {
+        id: 'av1',
+        label: 'Neon Mic',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><rect width="64" height="64" fill="url(#g1)"/><rect x="26" y="14" width="12" height="22" rx="6" fill="#fff"/><path d="M20 30a12 12 0 0024 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line x1="32" y1="42" x2="32" y2="50" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'av2',
+        label: 'Acoustic',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs><rect width="64" height="64" fill="url(#g2)"/><circle cx="26" cy="40" r="10" fill="#fde68a"/><circle cx="36" cy="30" r="7" fill="#fde68a"/><circle cx="26" cy="40" r="3" fill="#78350f"/><line x1="39" y1="27" x2="50" y2="16" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'av3',
+        label: 'Gold Vinyl',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect width="64" height="64" fill="url(#g3)"/><circle cx="32" cy="32" r="18" fill="#18181b"/><circle cx="32" cy="32" r="12" fill="none" stroke="#3f3f46" stroke-width="1.5"/><circle cx="32" cy="32" r="6" fill="#fbbf24"/><circle cx="32" cy="32" r="2" fill="#18181b"/></svg>`
+      },
+      {
+        id: 'av4',
+        label: 'Synth Wave',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs><rect width="64" height="64" fill="url(#g4)"/><path d="M12 36 Q20 18 28 36 T44 36 T54 26" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'av5',
+        label: 'Headphones',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e11d48"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs><rect width="64" height="64" fill="url(#g5)"/><path d="M18 34v-4a14 14 0 0128 0v4" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="14" y="32" width="7" height="14" rx="3.5" fill="#fff"/><rect x="43" y="32" width="7" height="14" rx="3.5" fill="#fff"/></svg>`
+      },
+      {
+        id: 'av6',
+        label: 'Royal Lime',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1a2e05"/><stop offset="100%" stop-color="#65a30d"/></linearGradient></defs><rect width="64" height="64" fill="url(#g6)"/><path d="M16 42 L20 24 L32 33 L44 24 L48 42 Z" fill="#bef264"/><rect x="16" y="44" width="32" height="4" rx="2" fill="#bef264"/></svg>`
+      }
+    ];
+
+    // ==================== APPLICATION STATE ====================
+    let activeRole = 'listener';
+    let activeSpace = 'discover';
+    let selectedIndieId = null;
+    let selectedPlanName = 'Listener Vault Pass ($4/mo)';
+    let selectedPlanTargetRole = 'plus';
+
+    let bookingContext = {
+      indieId: '',
+      artistName: '',
+      serviceTitle: '',
+      price: '',
+      whishNumber: '70 669 606'
+    };
+
+    let draftAvatarType = 'preset';
+    let draftAvatarValue = 'av1';
+    let draftFrame = 'none';
+    let draftAudioUrl = '';
+
+    let audioCtx = null;
+    let currentTrack = null;
+    let isPlaying = false;
+    let elapsedSec = 0;
+    let synthInterval = null;
+    let htmlAudioPlayer = null;
+
+    function formatSeconds(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? '0' : ''}${r}`;
+    }
+
+    const roleProfiles = {
+      listener: {
+        name: 'Guest Listener',
+        color: 'bg-indigo-600',
+        phone: '',
+        email: '',
+        bio: 'Exploring independent artists and bands on Melodixia.',
+        status: 'Free Listener',
+        avatarType: 'preset',
+        avatarValue: 'av1',
+        frame: 'none',
+        soonerUpdates: false,
+        giftedVip: false,
+        socials: {}
+      },
+      plus: {
+        name: 'Rami K.',
+        color: 'bg-amber-500',
+        phone: '71 440 219',
+        email: '',
+        bio: 'Listener Vault Pass & VIP+ supporter.',
+        status: '✦ Listener VIP',
+        avatarType: 'preset',
+        avatarValue: 'av3',
+        frame: 'gold',
+        soonerUpdates: true,
+        giftedVip: true,
+        socials: { instagram: 'https://instagram.com' }
+      },
+      creator: {
+        name: 'Maya Haddad',
+        color: 'bg-emerald-500',
+        phone: '76 812 904',
+        email: '',
+        bio: 'Acoustic singer-songwriter blending warm indie folk melodies with bilingual storytelling.',
+        status: 'Indie Artist • Open for Collabs',
+        avatarType: 'preset',
+        avatarValue: 'av2',
+        frame: 'none',
+        soonerUpdates: false,
+        giftedVip: false,
+        socials: {
+          instagram: 'https://instagram.com',
+          spotify: 'https://open.spotify.com'
+        }
+      },
+      owner: {
+        name: 'Chris Hebbo',
+        color: 'bg-lime-600',
+        phone: '70 669 606',
+        email: '',
+        bio: 'Songwriter, vocalist, and Royal Owner of Melodixia. Sharing original tracks, acoustic demos, and collaborating with artists.',
+        status: '👑 Royal Owner • Songwriter',
+        avatarType: 'preset',
+        avatarValue: 'av6',
+        frame: 'royal',
+        soonerUpdates: true,
+        giftedVip: true,
+        socials: {
+          instagram: 'https://instagram.com',
+          youtube: 'https://youtube.com',
+          spotify: 'https://open.spotify.com'
+        }
+      }
+    };
+
+    const tracks = [
+      { id: 't1', space: 'discover', indieId: 'indie-1', title: 'Cedar Wind', artist: 'Maya Haddad', genre: 'Indie Folk • Acoustic', tier: 'public', freq: 392.00, lyrics: 'Soft acoustic fingerpicking under mountain skies...' },
+      { id: 't2', space: 'discover', indieId: 'indie-3', title: 'City Lights at 2 AM', artist: 'Chris Hebbo', genre: 'Pop • Late Night', tier: 'public', freq: 261.63, lyrics: 'Neon reflections on the rain-soaked street...' },
+      { id: 't3', space: 'discover', indieId: 'indie-2', title: 'Velvet Horizon', artist: 'Ziad Mansour', genre: 'R&B • Soul', tier: 'public', freq: 246.94, lyrics: 'Smooth late-night R&B harmonies after midnight...' },
+      { id: 't4', space: 'discover', indieId: 'indie-3', title: 'Unfinished Voice Memo #47 (Vault)', artist: 'Chris Hebbo', genre: 'Raw Acoustic Demo', tier: 'plus', freq: 329.63, lyrics: 'Vault acoustic demo recorded straight from the notebook...' },
+      { id: 't5', space: 'discover', indieId: 'indie-1', title: 'Before the Chorus Drops (Sooner Cut)', artist: 'Maya Haddad', genre: 'Indie Pop • Early Drop', tier: 'early', freq: 349.23, lyrics: 'Sooner update cut before global release...' },
+      { id: 't6', space: 'band', title: 'Midnight Soundcheck (Live Room)', artist: 'The Cedar Echoes', genre: 'Indie Rock • Live Session', tier: 'public', freq: 220.00, lyrics: 'Recorded live in the rehearsal room with acoustic guitars and harmonies...' },
+      { id: 't7', space: 'band', title: 'Neon Frequency (Rehearsal Cut)', artist: 'Midnight Static', genre: 'Alt-R&B • Synth Duo', tier: 'public', freq: 277.18, lyrics: 'Analog synth basslines and late-night vocal layers...' }
+    ];
+
+    const creatorBands = [
+      {
+        id: 'cb-1',
+        name: 'The Cedar Echoes',
+        genre: 'Indie Rock • Acoustic Trio',
+        members: 'Maya Haddad (Vocals), Rami (Guitar), Tarek (Cajón & Drums)',
+        bio: 'Independent trio blending acoustic folk warmth with live indie rock energy.',
+        status: 'Open for Gigs & Live Features',
+        socials: { instagram: 'https://instagram.com', spotify: 'https://open.spotify.com' }
+      },
+      {
+        id: 'cb-2',
+        name: 'Midnight Static',
+        genre: 'Alt-R&B • Synth Duo',
+        members: 'Ziad Mansour (Vocals), Jad (Keys & Synth Bass)',
+        bio: 'Late-night electronic R&B duo crafting moody grooves and vocal layers.',
+        status: 'Recording Debut EP',
+        socials: { instagram: 'https://instagram.com', youtube: 'https://youtube.com' }
+      },
+      {
+        id: 'cb-3',
+        name: 'The Collective Project',
+        genre: 'Alt-Pop • Live Band',
+        members: 'Chris Hebbo (Vocals/Guitar) & Session Players',
+        bio: 'Collaborative full-band project bringing original songs to live sessions.',
+        status: 'In Studio Rehearsals',
+        socials: { instagram: 'https://instagram.com' }
+      }
+    ];
+
+    const indieArtists = [
+      {
+        id: 'indie-1',
+        name: 'Maya Haddad',
+        genre: 'Indie Folk • Acoustic',
+        color: 'bg-emerald-500',
+        avatarType: 'preset',
+        avatarValue: 'av2',
+        whishNumber: '76 812 904',
+        extraPayment: '',
+        hasGiftedVip: true,
+        isFounder: false,
+        bio: 'Acoustic singer-songwriter blending warm indie folk melodies with bilingual storytelling.',
+        status: 'Open for Features & Acoustic Collabs',
+        socials: { instagram: 'https://instagram.com', spotify: 'https://open.spotify.com' },
+        services: [
+          { id: 's-101', title: 'Acoustic Hook & Chorus', price: '$20', desc: 'Original acoustic chorus + vocal melody for your track.' },
+          { id: 's-102', title: 'Full Lyric Sheet', price: '$25', desc: 'Complete verse + chorus + bridge lyrics tailored to your vibe.' }
+        ],
+        inbox: [
+          {
+            id: 'bk-1',
+            clientName: 'Sami Nassar',
+            clientContact: '71 882 104',
+            serviceTitle: 'Acoustic Hook & Chorus',
+            price: '$20',
+            paymentMethod: 'Whish Money',
+            notes: 'Looking for a warm acoustic chorus over a 92 BPM fingerpicked beat.',
+            status: 'Pending',
+            createdAt: 'Today',
+            deliveryNote: '',
+            deliveryFileName: '',
+            deliveryFileUrl: ''
+          }
+        ]
+      },
+      {
+        id: 'indie-2',
+        name: 'Ziad Mansour',
+        genre: 'R&B • Soul',
+        color: 'bg-violet-600',
+        avatarType: 'preset',
+        avatarValue: 'av4',
+        whishNumber: '71 904 332',
+        extraPayment: '',
+        hasGiftedVip: false,
+        isFounder: false,
+        bio: 'Soulful vocalist and topline writer crafting smooth late-night R&B records.',
+        status: 'Open for Topline & Vocal Features',
+        socials: { instagram: 'https://instagram.com', youtube: 'https://youtube.com' },
+        services: [
+          { id: 's-201', title: 'R&B Topline & Harmony Pack', price: '$35', desc: 'Custom vocal melody + layered R&B harmonies.' }
+        ],
+        inbox: []
+      },
+      {
+        id: 'indie-3',
+        name: 'Chris Hebbo',
+        genre: 'Pop • Acoustic Songwriter',
+        color: 'bg-indigo-600',
+        avatarType: 'preset',
+        avatarValue: 'av1',
+        whishNumber: '70 669 606',
+        extraPayment: '',
+        hasGiftedVip: false,
+        isFounder: true,
+        bio: 'Songwriter and vocalist sharing original songs, acoustic demos, and custom songwriting collaborations.',
+        status: 'Open for Songwriting & Collabs',
+        socials: { instagram: 'https://instagram.com', youtube: 'https://youtube.com', spotify: 'https://open.spotify.com' },
+        services: [
+          { id: 's-301', title: 'Custom Songwriting (Full)', price: '$45', desc: 'Full song lyrics & melody arrangement built around your concept.' },
+          { id: 's-302', title: 'Verse + Hook Polish', price: '$25', desc: 'Tighten phrasing, rhyme flow, and chorus impact.' }
+        ],
+        inbox: [
+          {
+            id: 'bk-2',
+            clientName: 'Nadia Karam',
+            clientContact: '70 411 890',
+            serviceTitle: 'Verse + Hook Polish',
+            price: '$25',
+            paymentMethod: 'Whish Money',
+            notes: 'Want to sharpen the second verse and pre-chorus lift.',
+            status: 'Pending',
+            createdAt: 'Yesterday',
+            deliveryNote: '',
+            deliveryFileName: '',
+            deliveryFileUrl: ''
+          }
+        ]
+      }
+    ];
+
+    const pendingCreators = [
+      {
+        id: 'app-1',
+        name: 'Nadia Karam',
+        genre: 'Indie Pop • Piano',
+        bio: 'Piano-driven singer-songwriter sharing original demos.',
+        whishNumber: '70 411 890',
+        starterService: 'Piano Melody Sketch — $20',
+        status: 'Open for Collabs',
+        socials: { instagram: 'https://instagram.com' }
+      }
+    ];
+
+    const pendingRefunds = [
+      { id: 'rf-1', name: 'Lina Khoury', phone: '76 309 112', reason: 'Sent by mistake while testing Whish transfer', submitted: '2h ago (Within 48h)' }
+    ];
+
+    const giftedVips = [
+      { id: 'gv-1', recipient: 'Maya Haddad', duration: 'Lifetime', grantedBy: 'Chris Hebbo 👑' }
+    ];
+
+    const activeSubscriptions = [
+      { id: 'sub-1', member: 'Rami K.', plan: 'Listener VIP+ Supporter ($8/mo)', payment: 'Whish 71 440 219', status: 'Active' },
+      { id: 'sub-2', member: 'Maya Haddad', plan: 'Artist Creator Pro ($6/mo)', payment: 'Whish 76 812 904', status: 'Active' }
+    ];
+
+    const moderationRecords = [
+      { id: 'mod-1', userName: 'ToxicTroll99', action: 'Warned', reason: 'Rule violation in comments', updatedAt: 'Today' }
+    ];
+
+    // ==================== HELPERS ====================
+    function hasVipAccess() {
+      const p = roleProfiles[activeRole];
+      return activeRole === 'plus' || activeRole === 'owner' || Boolean(p && p.giftedVip);
+    }
+
+    function getFrameRingClasses(frame) {
+      if (frame === 'gold') return 'ring-2 ring-amber-400 shadow-md shadow-amber-500/35';
+      if (frame === 'royal') return 'ring-2 ring-lime-400 shadow-md shadow-lime-500/45';
+      if (frame === 'diamond') return 'ring-2 ring-cyan-300 shadow-md shadow-cyan-400/40';
+      if (frame === 'solar') return 'ring-2 ring-rose-400 shadow-md shadow-rose-500/40';
+      return '';
+    }
+
+    function getRoleNameSymbolHTML(role, prof) {
+      if (role === 'owner') {
+        return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-lime-500/25 to-emerald-500/20 border border-lime-400/50 text-lime-300 text-[9px] font-black tracking-wide">👑 ROYAL</span>`;
+      }
+      if (role === 'plus' || (prof && prof.giftedVip)) {
+        return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-300 text-[9px] font-black tracking-wide">✦ VIP</span>`;
+      }
+      return '';
+    }
+
+    function getOwnRoleLabel(role, prof) {
+      if (role === 'owner') return '👑 Royal Owner';
+      if (role === 'plus' || (prof && prof.giftedVip)) return '✦ Listener VIP';
+      if (role === 'creator') return 'Artist Creator';
+      return 'Free Listener';
+    }
+
+    function getAvatarInnerHTML(prof) {
+      if (prof.avatarType === 'upload' && prof.avatarValue) {
+        return `<img src="${prof.avatarValue}" alt="${prof.name}" class="w-full h-full object-cover" />`;
+      }
+      if (prof.avatarType === 'preset' && prof.avatarValue) {
+        const found = appAvatars.find(a => a.id === prof.avatarValue);
+        if (found) return found.svg;
+      }
+      return (prof.name || 'M').slice(0, 2).toUpperCase();
+    }
+
+    function renderSocialBadgesHTML(socials) {
+      if (!socials) return '';
+      const platforms = [
+        { key: 'instagram', label: 'Instagram', cls: 'bg-pink-500/15 text-pink-300 border-pink-500/30' },
+        { key: 'tiktok', label: 'TikTok', cls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30' },
+        { key: 'youtube', label: 'YouTube', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+        { key: 'spotify', label: 'Spotify', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+        { key: 'apple', label: 'Apple Music', cls: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30' },
+        { key: 'soundcloud', label: 'SoundCloud', cls: 'bg-orange-500/15 text-orange-300 border-orange-500/30' },
+        { key: 'x', label: 'X / Web', cls: 'bg-white/10 text-zinc-200 border-white/20' }
+      ];
+      return platforms
+        .filter(p => socials[p.key] && socials[p.key].trim() !== '')
+        .map(p => `<a href="${socials[p.key]}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold hover:brightness-125 transition ${p.cls}">${p.label} ↗</a>`)
+        .join('');
+    }
+
+    function getCurrentArtistRecord() {
+      if (activeRole === 'owner') return indieArtists.find(a => a.isFounder) || indieArtists[2];
+      if (activeRole === 'creator') return indieArtists.find(a => a.id === 'indie-1') || indieArtists[0];
+      return null;
+    }
+
+    // ==================== MODERATION BANNER & SINGLE-ROLE SWITCHING ====================
+    function renderModerationBannerForUser(profName) {
+      const banner = document.getElementById('moderation-status-banner');
+      const box = document.getElementById('moderation-status-box');
+      const text = document.getElementById('moderation-status-text');
+      const rec = moderationRecords.find(m => m.userName.toLowerCase() === (profName || '').toLowerCase() && (m.action === 'Banned' || m.action === 'Kicked' || m.action === 'Warned'));
+      if (!rec || activeRole === 'owner') {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      if (rec.action === 'Banned') {
+        box.className = 'p-4 rounded-2xl bg-rose-950/80 border border-rose-500/50 text-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        text.textContent = `🔨 Account Banned by Royal Owner: ${rec.reason || 'Rule violation'}.`;
+      } else if (rec.action === 'Kicked') {
+        box.className = 'p-4 rounded-2xl bg-orange-950/80 border border-orange-500/50 text-orange-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        text.textContent = `👢 Account Kicked from active session by Royal Owner: ${rec.reason || 'Rule violation'}.`;
+      } else {
+        box.className = 'p-4 rounded-2xl bg-amber-950/70 border border-amber-500/40 text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        text.textContent = `⚠ Moderation Warning from Royal Owner: ${rec.reason || 'Please follow community guidelines'}.`;
+      }
+    }
+
+    function switchRole(role) {
+      activeRole = role;
+      const prof = roleProfiles[role];
+      const ringCls = getFrameRingClasses(prof.frame || 'none');
+      const symbolHTML = getRoleNameSymbolHTML(role, prof);
+      const ownLabel = getOwnRoleLabel(role, prof);
+
+      document.getElementById('top-username').innerHTML = `<span>${prof.name}</span>${symbolHTML}`;
+      const pill = document.getElementById('top-role-pill');
+      pill.textContent = ownLabel;
+      pill.className = role === 'owner'
+        ? 'text-[10px] font-mono font-bold text-lime-300'
+        : hasVipAccess()
+        ? 'text-[10px] font-mono font-bold text-amber-300'
+        : role === 'creator'
+        ? 'text-[10px] font-mono font-bold text-emerald-300'
+        : 'text-[10px] font-mono text-zinc-400';
+
+      const topAv = document.getElementById('top-avatar');
+      topAv.className = `w-6 h-6 rounded-full ${prof.color} text-[10px] font-bold flex items-center justify-center text-white overflow-hidden ${ringCls}`;
+      topAv.innerHTML = getAvatarInnerHTML(prof);
+
+      const botAv = document.getElementById('bottom-nav-avatar');
+      botAv.className = `w-5 h-5 mb-0.5 rounded-full ${prof.color} text-[9px] font-bold flex items-center justify-center text-white overflow-hidden ${ringCls}`;
+      botAv.innerHTML = getAvatarInnerHTML(prof);
+
+      document.getElementById('owner-queue-btn').classList.toggle('hidden', role !== 'owner');
+      document.getElementById('header-plus-btn').textContent = hasVipAccess() ? '✦ VIP Active' : '✦ Plans & VIP';
+
+      const isCreatorOrOwner = role === 'creator' || role === 'owner';
+      const discoverJoinBtn = document.getElementById('discover-join-creator-btn');
+      const indieJoinBtn = document.getElementById('indie-join-creator-btn');
+      const indieMyProfBtn = document.getElementById('indie-my-profile-btn');
+      if (discoverJoinBtn) discoverJoinBtn.classList.toggle('hidden', isCreatorOrOwner);
+      if (indieJoinBtn) indieJoinBtn.classList.toggle('hidden', isCreatorOrOwner);
+      if (indieMyProfBtn) indieMyProfBtn.classList.toggle('hidden', !isCreatorOrOwner);
+
+      renderModerationBannerForUser(prof.name);
+      renderDiscoverTracks();
+      renderIndieArtists();
+      renderOwnerQueues();
+      if (selectedIndieId) openIndieDetail(selectedIndieId);
+    function verifyFounderPasscodeLogin() {
+      const input = document.getElementById('founder-passcode-input');
+      const code = (input ? input.value : '').trim();
+      if (code === 'CHRIS2026') {
+        if (input) input.value = '';
+        switchRole('owner');
+        openProfileStudioModal('profile');
+        showToast('Verified! Signed in as 👑 Royal Owner (Chris Hebbo).');
+      } else {
+        showToast('Invalid Founder Passcode. Royal Owner access is restricted.');
+      }
+    }
+
+    function switchSpace(space) {
+      activeSpace = space;
+      ['discover', 'band', 'indie'].forEach(s => {
+        document.getElementById(`space-${s}`).classList.toggle('hidden', s !== space);
+        const topBtn = document.getElementById(`space-btn-${s}`);
+        const mobBtn = document.getElementById(`mob-nav-${s}`);
+        if (s === space) {
+          topBtn.className = 'px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition flex items-center gap-1.5';
+          mobBtn.className = 'flex flex-col items-center justify-center py-1 rounded-xl text-indigo-400 transition';
+        } else {
+          topBtn.className = 'px-4 py-1.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-white transition flex items-center gap-1.5';
+          mobBtn.className = 'flex flex-col items-center justify-center py-1 rounded-xl text-zinc-400 hover:text-zinc-200 transition';
+        }
+      });
+      if (space === 'indie') closeIndieDetail();
+    }
+
+    // ==================== RENDER DISCOVER TRACKS ====================
+    function renderDiscoverTracks() {
+      const grid = document.getElementById('discover-tracks-grid');
+      const q = (document.getElementById('discover-search').value || '').toLowerCase();
+      const filter = document.getElementById('discover-filter').value;
+      const vip = hasVipAccess();
+
+      const filtered = tracks.filter(t => {
+        if (t.space !== 'discover') return false;
+        const isPremium = t.tier === 'plus' || t.tier === 'early';
+        if (filter === 'public' && isPremium) return false;
+        if (filter === 'plus' && !isPremium) return false;
+        if (q && !t.title.toLowerCase().includes(q) && !t.artist.toLowerCase().includes(q) && !t.genre.toLowerCase().includes(q) && !t.lyrics.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      grid.innerHTML = filtered.map(t => {
+        const isPremium = t.tier === 'plus' || t.tier === 'early';
+        const locked = isPremium && !vip;
+        const tierBadge = t.tier === 'early'
+          ? `<span class="px-2 py-0.5 rounded bg-lime-500/15 text-lime-300 text-[10px] font-mono font-bold">⚡ SOONER DROP</span>`
+          : t.tier === 'plus'
+          ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono font-bold">✦ VAULT</span>`
+          : `<span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 text-[10px] font-mono">PUBLIC</span>`;
+
+        return `
+          <div class="p-4 rounded-2xl glass border ${isPremium ? 'border-amber-500/25' : 'border-white/10'} flex items-center justify-between gap-4">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                ${tierBadge}
+                <span class="text-[11px] text-zinc-400 font-mono">${t.genre}</span>
+                ${t.audioUrl ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-mono">AUDIO</span>` : ''}
+              </div>
+              <h3 class="font-bold text-sm sm:text-base text-white truncate">${t.title}</h3>
+              <p class="text-[11px] text-indigo-300 font-semibold">${t.artist}</p>
+              <p class="text-xs text-zinc-400 truncate">"${t.lyrics}"</p>
+            </div>
+            <div class="shrink-0 flex flex-col gap-1.5 items-end">
+              ${locked
+                ? `<button type="button" onclick="openPlusModal()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold hover:bg-amber-500/30 transition">Unlock</button>`
+                : `<button type="button" onclick="playTrack('${t.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">▶ Play</button>`
+              }
+              ${t.indieId ? `<button type="button" onclick="switchSpace('indie'); openIndieDetail('${t.indieId}');" class="text-[10px] text-zinc-400 hover:text-emerald-300 underline">Artist &amp; Services</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== RENDER BANDS & COLLECTIVES ====================
+    function renderBandSpace() {
+      document.getElementById('nav-band-count').textContent = creatorBands.length;
+      document.getElementById('creator-bands-count').textContent = `${creatorBands.length} Active Band${creatorBands.length === 1 ? '' : 's'}`;
+
+      const cbGrid = document.getElementById('creator-bands-grid');
+      cbGrid.innerHTML = creatorBands.map(cb => {
+        const socialLinks = renderSocialBadgesHTML(cb.socials);
+        return `
+          <div class="p-5 rounded-3xl glass border border-amber-500/25 space-y-3 flex flex-col justify-between">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-mono font-bold">BAND / COLLECTIVE</span>
+                  <h3 class="text-lg font-extrabold text-white mt-1">${cb.name}</h3>
+                  <p class="text-xs font-mono text-amber-300">${cb.genre}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] text-zinc-300 shrink-0">${cb.status}</span>
+              </div>
+              <p class="text-xs text-zinc-300 leading-relaxed">${cb.bio}</p>
+              <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/10">
+                <span class="block text-[10px] font-mono text-zinc-400 uppercase">Lineup &amp; Members</span>
+                <p class="text-xs text-zinc-200 mt-0.5">${cb.members}</p>
+              </div>
+              ${socialLinks ? `<div class="flex flex-wrap gap-1.5 pt-1">${socialLinks}</div>` : ''}
+            </div>
+            <div class="pt-2 flex items-center justify-between gap-2 border-t border-white/10">
+              <span class="text-[11px] text-zinc-400">Open for features &amp; gigs</span>
+              <button type="button" onclick="openBookingModal('cb', '${cb.name}', 'Band Live / Studio Collaboration', 'Custom Quote', '70 669 606')" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-bold transition">
+                Connect with Band
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const bandTracks = tracks.filter(t => t.space === 'band');
+      document.getElementById('band-tracks-grid').innerHTML = bandTracks.map(t => `
+        <div class="p-4 rounded-2xl glass border border-amber-500/20 flex items-center justify-between gap-4">
+          <div class="space-y-1 min-w-0">
+            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-mono">${t.artist}</span>
+            <h3 class="font-bold text-sm sm:text-base text-white truncate">${t.title}</h3>
+            <p class="text-xs text-zinc-400 truncate">${t.lyrics}</p>
+          </div>
+          <button type="button" onclick="playTrack('${t.id}')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian-950 text-xs font-extrabold shrink-0">▶ Play</button>
+        </div>
+      `).join('');
+    }
+
+    // ==================== RENDER ARTISTS & CREATORS ====================
+    function renderIndieArtists() {
+      document.getElementById('nav-indie-count').textContent = indieArtists.length;
+      const grid = document.getElementById('indie-directory-grid');
+      const myOwnArtist = getCurrentArtistRecord();
+
+      const orderedArtists = [...indieArtists].sort((a, b) => {
+        if (myOwnArtist) {
+          if (a.id === myOwnArtist.id) return -1;
+          if (b.id === myOwnArtist.id) return 1;
+        }
+        return 0;
+      });
+
+      grid.innerHTML = orderedArtists.map(a => {
+        const socialLinks = renderSocialBadgesHTML(a.socials);
+        const avHTML = (a.isFounder && activeRole === 'owner')
+          ? getAvatarInnerHTML({ name: a.name, avatarType: 'preset', avatarValue: 'av6' })
+          : getAvatarInnerHTML(a);
+        const cardAvatarColor = (a.isFounder && activeRole === 'owner') ? 'bg-lime-600' : a.color;
+        const vipBadge = (a.isFounder && activeRole === 'owner')
+          ? `<span class="px-2 py-0.5 rounded-full bg-lime-500/20 border border-lime-400/45 text-lime-300 text-[10px] font-black">👑 ROYAL OWNER</span>`
+          : a.hasGiftedVip
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">✦ VIP CREATOR</span>`
+          : '';
+        const isMe = myOwnArtist && myOwnArtist.id === a.id;
+        const yourProfileBadge = isMe
+          ? `<span class="px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/50 text-indigo-200 text-[10px] font-extrabold">★ YOUR PROFILE</span>`
+          : '';
+        const giftBtn = activeRole === 'owner' && !a.isFounder
+          ? `<button type="button" onclick="giftVipToIndieArtist('${a.id}')" class="px-2.5 py-1 rounded-lg bg-lime-500/20 hover:bg-lime-500/30 border border-lime-400/40 text-lime-300 text-[10px] font-extrabold transition">🎁 Gift VIP</button>`
+          : '';
+        const svcCount = (a.services || []).length;
+
+        return `
+          <div class="p-5 rounded-3xl glass border ${isMe ? 'border-indigo-400/50 ring-1 ring-indigo-500/30' : (a.isFounder && activeRole === 'owner') ? 'border-lime-400/30' : 'border-emerald-500/20'} space-y-3.5 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl ${cardAvatarColor} flex items-center justify-center font-black text-white text-sm overflow-hidden shrink-0">${avHTML}</div>
+                  <div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <h3 class="text-lg font-extrabold text-white">${a.name}</h3>
+                      ${yourProfileBadge}
+                      ${vipBadge}
+                    </div>
+                    <p class="text-xs font-mono text-emerald-300">${a.genre}</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] text-zinc-300 shrink-0">${a.status}</span>
+              </div>
+              <p class="text-xs text-zinc-300 leading-relaxed">${a.bio}</p>
+              <div class="flex items-center justify-between text-[11px] font-mono bg-obsidian-950/75 px-3 py-2 rounded-xl border border-white/10">
+                <span class="text-zinc-400">${svcCount} Service${svcCount === 1 ? '' : 's'} Available</span>
+                <span class="text-emerald-300 font-bold">Whish: ${a.whishNumber || '70 669 606'}</span>
+              </div>
+              ${socialLinks ? `<div class="flex flex-wrap gap-1.5">${socialLinks}</div>` : ''}
+            </div>
+            <div class="pt-2 flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openIndieDetail('${a.id}')" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition">
+                ${isMe ? 'Open My Profile, Services & Inbox →' : 'View Profile & Services →'}
+              </button>
+              ${giftBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== OPEN ARTIST DETAIL (CREATIONS, SERVICES, PRIVATE INBOX) ====================
+    function openIndieDetail(indieId) {
+      selectedIndieId = indieId;
+      const artist = indieArtists.find(a => a.id === indieId);
+      if (!artist) return;
+
+      document.getElementById('indie-directory-grid').classList.add('hidden');
+      document.getElementById('indie-detail-view').classList.remove('hidden');
+
+      const socialLinks = renderSocialBadgesHTML(artist.socials);
+      const artistTracks = tracks.filter(t => t.indieId === indieId || t.artist === artist.name);
+      const avHTML = (artist.isFounder && activeRole === 'owner')
+        ? getAvatarInnerHTML({ name: artist.name, avatarType: 'preset', avatarValue: 'av6' })
+        : getAvatarInnerHTML(artist);
+      const detailAvatarColor = (artist.isFounder && activeRole === 'owner') ? 'bg-lime-600' : artist.color;
+
+      const isOwnProfile = (activeRole === 'owner' && artist.isFounder) || (activeRole === 'creator' && artist.id === 'indie-1');
+      const canEditThisArtist = isOwnProfile;
+
+      const servicesList = artist.services || [];
+      const servicesHTML = servicesList.length === 0
+        ? `<p class="text-xs text-zinc-400">No services listed yet.</p>`
+        : servicesList.map(svc => `
+            <div class="p-3.5 rounded-2xl bg-obsidian-950/85 border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2">
+                  <h5 class="font-bold text-sm text-white">${svc.title}</h5>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-xs font-mono font-bold">${svc.price}</span>
+                </div>
+                ${svc.desc ? `<p class="text-xs text-zinc-400">${svc.desc}</p>` : ''}
+              </div>
+              <button type="button" onclick="openBookingModal('${artist.id}', '${artist.name.replace(/'/g, "\\'")}', '${svc.title.replace(/'/g, "\\'")}', '${svc.price.replace(/'/g, "\\'")}', '${(artist.whishNumber || '70 669 606').replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 text-xs font-extrabold shrink-0 transition">
+                Book via Whish
+              </button>
+            </div>
+          `).join('');
+
+      const inboxItems = (artist.inbox || []).filter(item => item.status !== 'Completed');
+      const completedHistoryItems = (artist.inbox || []).filter(item => item.status === 'Completed');
+
+      const inboxHTML = isOwnProfile
+        ? `
+          <div class="p-4 rounded-2xl bg-obsidian-950/90 border border-indigo-500/30 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h4 class="text-sm font-extrabold text-indigo-300">📥 Your Inbox (${inboxItems.length})</h4>
+              <span class="text-[10px] font-mono text-zinc-400">Private • Active Requests Only</span>
+            </div>
+            ${inboxItems.length === 0
+              ? `<p class="text-xs text-zinc-400">No active requests in your inbox right now.</p>`
+              : inboxItems.map(item => `
+                  <div class="p-3.5 rounded-xl bg-obsidian-900 border border-white/10 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span class="text-xs font-bold text-white">${item.serviceTitle}</span>
+                        <span class="ml-1.5 text-[11px] font-mono text-emerald-300 font-bold">${item.price}</span>
+                        <span class="block text-[11px] text-zinc-400">From: ${item.clientName} (${item.clientContact}) • ${item.paymentMethod}</span>
+                      </div>
+                      <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${item.status === 'Accepted' ? 'bg-emerald-500/20 text-emerald-300' : item.status === 'Declined' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${item.status}</span>
+                    </div>
+                    ${item.notes ? `<p class="text-[11px] text-zinc-300">"${item.notes}"</p>` : ''}
+
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                      <button type="button" onclick="updateArtistInboxStatus('${artist.id}', '${item.id}', 'Accepted')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-[11px] font-bold">Accept</button>
+                      <button type="button" onclick="toggleDeliveryComposer('${item.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold">📤 Send Finished Product &amp; Complete</button>
+                      <button type="button" onclick="updateArtistInboxStatus('${artist.id}', '${item.id}', 'Declined')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[11px] font-bold">Decline</button>
+                    </div>
+
+                    <div id="delivery-composer-${item.id}" class="hidden p-3 rounded-xl bg-obsidian-950 border border-indigo-400/30 space-y-2.5">
+                      <span class="block text-[11px] font-bold text-indigo-300">Deliver Finished Service Through Melodixia</span>
+                      <input type="text" id="deliv-note-${item.id}" value="${(item.deliveryNote || '').replace(/"/g, '&quot;')}" placeholder="Delivery message, lyrics, or download link..." class="w-full px-3 py-1.5 rounded-lg bg-obsidian-900 border border-white/10 text-xs text-white" />
+                      <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-obsidian-900 border border-dashed border-indigo-400/40 cursor-pointer">
+                        <span id="deliv-file-label-${item.id}" class="text-[11px] text-zinc-300 truncate">${item.deliveryFileName || 'Attach finished file (MP3, WAV, PDF, ZIP — optional)...'}</span>
+                        <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold shrink-0">Choose File</span>
+                        <input type="file" id="deliv-file-${item.id}" onchange="handleDeliveryFilePick('${item.id}', event)" class="hidden" />
+                      </label>
+                      <button type="button" onclick="sendServiceDeliveryAndComplete('${artist.id}', '${item.id}')" class="w-full py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 text-xs font-extrabold transition">
+                        Send Delivery &amp; Press Complete ✓
+                      </button>
+                    </div>
+                  </div>
+                `).join('')
+            }
+          </div>
+
+          <div class="p-4 rounded-2xl bg-obsidian-950/90 border border-emerald-500/25 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h4 class="text-sm font-extrabold text-emerald-300">📜 Transaction &amp; Delivery History (${completedHistoryItems.length})</h4>
+              <span class="text-[10px] font-mono text-zinc-400">Private • Completed Orders</span>
+            </div>
+            ${completedHistoryItems.length === 0
+              ? `<p class="text-xs text-zinc-400">No completed transactions yet. Completed &amp; delivered orders will move here automatically.</p>`
+              : completedHistoryItems.map(item => `
+                  <div class="p-3.5 rounded-xl bg-obsidian-900 border border-emerald-500/20 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span class="text-xs font-bold text-white">${item.serviceTitle}</span>
+                        <span class="ml-1.5 text-[11px] font-mono text-emerald-300 font-bold">${item.price}</span>
+                        <span class="block text-[11px] text-zinc-400">Client: ${item.clientName} (${item.clientContact}) • ${item.paymentMethod} • ${item.deliveredAt || item.createdAt}</span>
+                      </div>
+                      <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">✓ Completed</span>
+                    </div>
+                    ${item.deliveryNote ? `<p class="text-[11px] text-zinc-200 bg-obsidian-950/80 p-2 rounded-lg border border-white/5">Sent: ${item.deliveryNote}</p>` : ''}
+                    ${item.deliveryFileName ? `<p class="text-[11px] font-mono text-emerald-300">📎 Delivered File: ${item.deliveryFileName}</p>` : ''}
+                  </div>
+                `).join('')
+            }
+          </div>
+        `
+        : '';
+
+      document.getElementById('indie-detail-content').innerHTML = `
+        <div class="p-6 rounded-3xl glass border border-emerald-500/30 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl ${detailAvatarColor} flex items-center justify-center font-black text-white text-xl overflow-hidden shrink-0">${avHTML}</div>
+              <div>
+                <h2 class="text-2xl font-black text-white">${artist.name}</h2>
+                <p class="text-xs font-mono text-emerald-300">${artist.genre}</p>
+                <p class="text-xs text-zinc-300 mt-1">${artist.bio}</p>
+              </div>
+            </div>
+            <div class="flex flex-col items-start sm:items-end gap-1.5">
+              <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">${artist.status}</span>
+              <span class="text-xs font-mono text-zinc-300">Direct Whish: <strong class="text-white">${artist.whishNumber || '70 669 606'}</strong></span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" onclick="scrollToArtistServicesSection()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 text-xs font-extrabold transition">
+              Services (${(artist.services || []).length})
+            </button>
+            <button type="button" onclick="scrollToArtistCreationsSection()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition">
+              Creations (${artistTracks.length})
+            </button>
+            ${canEditThisArtist ? `
+              <button type="button" onclick="openProfileStudioModal('services')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">
+                ✎ Edit Profile &amp; Services
+              </button>
+            ` : ''}
+            ${socialLinks}
+          </div>
+
+          <!-- Artist's Own Services -->
+          <div id="artist-profile-services-section" class="space-y-2.5 pt-2 border-t border-white/10">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-mono uppercase text-emerald-300 font-bold">Services by ${artist.name} (Paid Directly to Artist via Whish)</h4>
+              ${canEditThisArtist ? `<button type="button" onclick="openProfileStudioModal('services')" class="text-[11px] font-bold text-indigo-300 hover:text-indigo-200 underline">+ Add / Edit Services</button>` : ''}
+            </div>
+            <div class="space-y-2.5">${servicesHTML}</div>
+          </div>
+
+          <!-- Artist's Creations & Releases -->
+          <div id="artist-profile-creations-section" class="space-y-2.5 pt-2 border-t border-white/10">
+            <h4 class="text-xs font-mono uppercase text-zinc-400">Creations &amp; Releases by ${artist.name}</h4>
+            ${artistTracks.length === 0 ? `<p class="text-xs text-zinc-400">No tracks published yet.</p>` : artistTracks.map(t => `
+              <div class="p-3.5 rounded-2xl bg-obsidian-950/80 border border-white/10 flex items-center justify-between gap-3">
+                <div>
+                  <h5 class="font-bold text-sm text-white">${t.title}</h5>
+                  <p class="text-xs text-zinc-400">${t.genre} • "${t.lyrics}"</p>
+                </div>
+                <button type="button" onclick="playTrack('${t.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shrink-0">▶ Play</button>
+              </div>
+            `).join('')}
+          </div>
+
+          ${inboxHTML}
+        </div>
+      `;
+    }
+
+    function scrollToArtistServicesSection() {
+      const el = document.getElementById('artist-profile-services-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function scrollToArtistCreationsSection() {
+      const el = document.getElementById('artist-profile-creations-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closeIndieDetail() {
+      selectedIndieId = null;
+      document.getElementById('indie-detail-view').classList.add('hidden');
+      document.getElementById('indie-directory-grid').classList.remove('hidden');
+    }
+
+    // ==================== SERVICE DELIVERY FLOW ====================
+    const pendingDeliveryFiles = {};
+
+    function toggleDeliveryComposer(bookingId) {
+      const box = document.getElementById(`delivery-composer-${bookingId}`);
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function handleDeliveryFilePick(bookingId, event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      pendingDeliveryFiles[bookingId] = {
+        name: file.name,
+        url: URL.createObjectURL(file)
+      };
+      const lbl = document.getElementById(`deliv-file-label-${bookingId}`);
+      if (lbl) lbl.textContent = `Selected: ${file.name}`;
+    }
+
+    function sendServiceDeliveryAndComplete(indieId, bookingId) {
+      const artist = indieArtists.find(a => a.id === indieId);
+      if (!artist || !artist.inbox) return;
+      const item = artist.inbox.find(b => b.id === bookingId);
+      if (!item) return;
+
+      const noteEl = document.getElementById(`deliv-note-${bookingId}`);
+      const noteText = noteEl ? noteEl.value.trim() : '';
+      const pickedFile = pendingDeliveryFiles[bookingId];
+
+      if (!noteText && !pickedFile && !item.deliveryFileName) {
+        showToast('Please attach a finished file or add a delivery message/link before completing.');
+        return;
+      }
+
+      if (noteText) item.deliveryNote = noteText;
+      if (pickedFile) {
+        item.deliveryFileName = pickedFile.name;
+        item.deliveryFileUrl = pickedFile.url;
+      }
+      item.status = 'Completed';
+      item.deliveredAt = 'Just now';
+
+      openIndieDetail(indieId);
+      renderMyDeliveriesList();
+      showToast(`Finished product sent to ${item.clientName} & marked Completed!`);
+    }
+
+    function renderMyDeliveriesList() {
+      const container = document.getElementById('my-deliveries-list');
+      if (!container) return;
+
+      const allDelivered = [];
+      indieArtists.forEach(a => {
+        (a.inbox || []).forEach(b => {
+          if (b.status === 'Completed' || b.deliveryNote || b.deliveryFileName) {
+            allDelivered.push({ artistName: a.name, ...b });
+          }
+        });
+      });
+
+      if (allDelivered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-zinc-400">No delivered services yet. When an artist sends your completed service through Melodixia, it will appear here.</p>`;
+        return;
+      }
+
+      container.innerHTML = allDelivered.map(d => `
+        <div class="p-4 rounded-2xl bg-obsidian-950 border border-emerald-500/25 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <span class="text-xs font-extrabold text-white">${d.serviceTitle}</span>
+              <span class="ml-1.5 text-[11px] text-emerald-300 font-semibold">by ${d.artistName}</span>
+              <span class="block text-[10px] text-zinc-400">Client: ${d.clientName} • ${d.price}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">✓ Delivered</span>
+          </div>
+          ${d.deliveryNote ? `<p class="text-xs text-zinc-200 bg-obsidian-900 p-2.5 rounded-xl border border-white/10">${d.deliveryNote}</p>` : ''}
+          ${d.deliveryFileName ? `
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="text-[11px] font-mono text-emerald-300 truncate">📎 ${d.deliveryFileName}</span>
+              ${d.deliveryFileUrl ? `<a href="${d.deliveryFileUrl}" download="${d.deliveryFileName}" class="px-3 py-1 rounded-lg bg-emerald-500 text-obsidian-950 text-[11px] font-extrabold shrink-0">⬇ Download</a>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function updateArtistInboxStatus(indieId, bookingId, newStatus) {
+      const artist = indieArtists.find(a => a.id === indieId);
+      if (!artist || !artist.inbox) return;
+      const item = artist.inbox.find(b => b.id === bookingId);
+      if (!item) return;
+      item.status = newStatus;
+      openIndieDetail(indieId);
+      showToast(`Booking marked as ${newStatus}.`);
+    }
+
+    // ==================== BOOKING MODAL ====================
+    function openBookingModal(indieId, artistName, serviceTitle, price, whishNumber) {
+      bookingContext = {
+        indieId,
+        artistName,
+        serviceTitle,
+        price,
+        whishNumber: whishNumber || '70 669 606'
+      };
+      document.getElementById('book-service-title').textContent = serviceTitle;
+      document.getElementById('book-artist-name').textContent = `Artist: ${artistName}`;
+      document.getElementById('book-service-price').textContent = `Fee: ${price}`;
+      document.getElementById('book-artist-whish').textContent = `Pay via Whish: ${bookingContext.whishNumber}`;
+
+      const prof = roleProfiles[activeRole];
+      document.getElementById('book-client-name').value = prof.name !== 'Guest Listener' ? prof.name : '';
+      document.getElementById('book-client-contact').value = prof.phone || '';
+      document.getElementById('booking-modal').classList.remove('hidden');
+    }
+
+    function submitCreatorBooking(e) {
+      e.preventDefault();
+      const clientName = document.getElementById('book-client-name').value.trim();
+      const clientContact = document.getElementById('book-client-contact').value.trim();
+      const paymentMethod = document.getElementById('book-payment-method').value;
+      const notes = document.getElementById('book-notes').value.trim();
+
+      const artist = indieArtists.find(a => a.id === bookingContext.indieId);
+      if (artist) {
+        if (!artist.inbox) artist.inbox = [];
+        artist.inbox.unshift({
+          id: 'bk-' + Date.now(),
+          clientName,
+          clientContact,
+          serviceTitle: bookingContext.serviceTitle,
+          price: bookingContext.price,
+          paymentMethod,
+          notes,
+          status: 'Pending',
+          createdAt: 'Just now',
+          deliveryNote: '',
+          deliveryFileName: '',
+          deliveryFileUrl: ''
+        });
+      }
+
+      closeModal('booking-modal');
+      document.getElementById('book-notes').value = '';
+      if (selectedIndieId && selectedIndieId === bookingContext.indieId) {
+        openIndieDetail(selectedIndieId);
+      }
+      showToast(`Booking sent to ${bookingContext.artistName}'s private inbox!`);
+    }
+
+    // ==================== PLANS & VIP MODAL ====================
+    function openPlusModal() {
+      switchPlusAudience('listener');
+      document.getElementById('plus-modal').classList.remove('hidden');
+    }
+
+    function switchPlusAudience(tab) {
+      const isListener = tab === 'listener';
+      const isArtist = tab === 'artist';
+      const isRefund = tab === 'refund';
+
+      document.getElementById('plus-view-listener').classList.toggle('hidden', !isListener);
+      document.getElementById('plus-view-artist').classList.toggle('hidden', !isArtist);
+      document.getElementById('plus-view-refund').classList.toggle('hidden', !isRefund);
+      document.getElementById('plus-checkout-panel').classList.toggle('hidden', isRefund);
+
+      document.getElementById('plan-aud-listener').className = isListener
+        ? 'py-2 rounded-lg bg-amber-500 text-obsidian-950 text-xs font-extrabold'
+        : 'py-2 rounded-lg text-zinc-400 hover:text-white text-xs font-bold';
+      document.getElementById('plan-aud-artist').className = isArtist
+        ? 'py-2 rounded-lg bg-emerald-500 text-obsidian-950 text-xs font-extrabold'
+        : 'py-2 rounded-lg text-zinc-400 hover:text-white text-xs font-bold';
+      document.getElementById('plan-aud-refund').className = isRefund
+        ? 'py-2 rounded-lg bg-rose-600 text-white text-xs font-extrabold'
+        : 'py-2 rounded-lg text-zinc-400 hover:text-white text-xs font-bold';
+    }
+
+    function selectPlanForCheckout(planLabel, targetRole) {
+      selectedPlanName = planLabel;
+      selectedPlanTargetRole = targetRole;
+      document.getElementById('selected-plan-label').textContent = planLabel;
+      document.getElementById('plus-whish-ref').focus();
+      showToast(`Selected ${planLabel}. Enter your Whish transfer ref below.`);
+    }
+
+    function activateFreeTier(targetRole) {
+      closeModal('plus-modal');
+      if (targetRole === 'creator') {
+        if (activeRole === 'creator' || activeRole === 'owner') {
+          showToast('You already have free Artist access active!');
+        } else {
+          switchRole('creator');
+          showToast('Free Artist ($0) access active!');
+        }
+      } else {
+        switchRole('listener');
+        showToast('Free Listener ($0) access active!');
+      }
+    }
+
+    function submitPlusActivation(e) {
+      e.preventDefault();
+      const whishRef = document.getElementById('plus-whish-ref').value.trim();
+      const altMethod = document.getElementById('plus-alt-method').value.trim();
+      const prof = roleProfiles[activeRole];
+
+      activeSubscriptions.unshift({
+        id: 'sub-' + Date.now(),
+        member: prof.name,
+        plan: selectedPlanName,
+        payment: `Whish ${whishRef}${altMethod ? ` (${altMethod})` : ''}`,
+        status: 'Active'
+      });
+
+      closeModal('plus-modal');
+      document.getElementById('plus-whish-ref').value = '';
+      document.getElementById('plus-alt-method').value = '';
+
+      if (selectedPlanTargetRole === 'creator' && activeRole === 'listener') {
+        switchRole('creator');
+      } else if (selectedPlanTargetRole === 'plus' && activeRole === 'listener') {
+        switchRole('plus');
+      } else {
+        roleProfiles[activeRole].giftedVip = true;
+        switchRole(activeRole);
+      }
+      renderOwnerQueues();
+      showToast(`Whish transfer verified! ${selectedPlanName} is now active.`);
+    }
+
+    function submitRefundRequest(e) {
+      e.preventDefault();
+      const phone = document.getElementById('refund-whish-phone').value.trim();
+      const reason = document.getElementById('refund-reason').value.trim();
+      pendingRefunds.unshift({
+        id: 'rf-' + Date.now(),
+        name: roleProfiles[activeRole].name,
+        phone,
+        reason: reason || '48-hour refund request',
+        submitted: 'Just now (Within 48h)'
+      });
+      closeModal('plus-modal');
+      document.getElementById('refund-whish-phone').value = '';
+      document.getElementById('refund-reason').value = '';
+      renderOwnerQueues();
+      showToast('48-hour Whish refund request sent to the Royal Owner!');
+    }
+
+    // ==================== CREATOR APPLICATION & BAND CREATION ====================
+    function openCreatorApplyModal() {
+      document.getElementById('creator-apply-modal').classList.remove('hidden');
+    }
+
+    function submitCreatorApplication(e) {
+      e.preventDefault();
+      const appObj = {
+        id: 'app-' + Date.now(),
+        name: document.getElementById('apply-stage-name').value.trim(),
+        genre: document.getElementById('apply-genre').value.trim() || 'Independent Artist',
+        bio: document.getElementById('apply-bio').value.trim() || 'Independent artist on Melodixia.',
+        whishNumber: document.getElementById('apply-whish').value.trim() || '70 669 606',
+        starterService: document.getElementById('apply-starter-service').value.trim(),
+        status: document.getElementById('apply-availability').value.trim() || 'Open for Collabs',
+        socials: {
+          instagram: document.getElementById('apply-instagram').value.trim(),
+          tiktok: document.getElementById('apply-tiktok').value.trim(),
+          youtube: document.getElementById('apply-youtube').value.trim(),
+          spotify: document.getElementById('apply-spotify').value.trim(),
+          apple: document.getElementById('apply-apple').value.trim(),
+          soundcloud: document.getElementById('apply-soundcloud').value.trim()
+        }
+      };
+
+      if (activeRole === 'owner') {
+        approveCreatorFromObj(appObj);
+      } else {
+        pendingCreators.unshift(appObj);
+        renderOwnerQueues();
+        showToast('Free Artist application submitted for Royal Owner review!');
+      }
+      closeModal('creator-apply-modal');
+    }
+
+    function openCreateBandModal() {
+      document.getElementById('create-band-modal').classList.remove('hidden');
+    }
+
+    function submitNewCreatorBand(e) {
+      e.preventDefault();
+      creatorBands.unshift({
+        id: 'cb-' + Date.now(),
+        name: document.getElementById('band-create-name').value.trim(),
+        genre: document.getElementById('band-create-genre').value.trim() || 'Collective / Band',
+        members: document.getElementById('band-create-members').value.trim() || 'Independent Lineup',
+        bio: document.getElementById('band-create-bio').value.trim() || 'Independent band on Melodixia.',
+        status: document.getElementById('band-create-status').value.trim() || 'Active Collective',
+        socials: {
+          instagram: document.getElementById('band-create-instagram').value.trim(),
+          tiktok: document.getElementById('band-create-tiktok').value.trim(),
+          youtube: document.getElementById('band-create-youtube').value.trim(),
+          spotify: document.getElementById('band-create-spotify').value.trim()
+        }
+      });
+      closeModal('create-band-modal');
+      renderBandSpace();
+      switchSpace('band');
+      showToast('Your band page is live on Melodixia!');
+    }
+
+    // ==================== PROFILE, SERVICES & STUDIO MODAL ====================
+    function openProfileStudioModal(defaultTab = 'profile') {
+      const prof = roleProfiles[activeRole];
+      draftAvatarType = prof.avatarType || 'preset';
+      draftAvatarValue = prof.avatarValue || 'av1';
+      draftFrame = prof.frame || 'none';
+
+      document.getElementById('prof-edit-name').value = prof.name;
+      document.getElementById('prof-edit-color').value = prof.color;
+      document.getElementById('prof-edit-phone').value = prof.phone || '';
+      document.getElementById('prof-edit-email').value = prof.email || '';
+      document.getElementById('prof-edit-bio').value = prof.bio || '';
+      document.getElementById('prof-edit-status').value = prof.status || '';
+      document.getElementById('prof-sooner-updates').checked = Boolean(prof.soonerUpdates);
+
+      const s = prof.socials || {};
+      document.getElementById('prof-edit-instagram').value = s.instagram || '';
+      document.getElementById('prof-edit-tiktok').value = s.tiktok || '';
+      document.getElementById('prof-edit-youtube').value = s.youtube || '';
+      document.getElementById('prof-edit-spotify').value = s.spotify || '';
+      document.getElementById('prof-edit-apple').value = s.apple || '';
+      document.getElementById('prof-edit-soundcloud').value = s.soundcloud || '';
+      document.getElementById('prof-edit-x').value = s.x || '';
+
+      document.getElementById('prof-own-role-badge').textContent = getOwnRoleLabel(activeRole, prof);
+      document.getElementById('current-session-label').textContent = `${prof.name} (${getOwnRoleLabel(activeRole, prof)})`;
+      document.getElementById('frame-btn-royal').classList.toggle('hidden', activeRole !== 'owner');
+      document.getElementById('prof-unlock-perks-btn').classList.toggle('hidden', hasVipAccess());
+
+      renderBuiltInAvatarsGrid();
+      updateProfilePreviewAvatar();
+      renderCreatorServicesEditor();
+      renderMyDeliveriesList();
+
+      const canPublish = activeRole === 'creator' || activeRole === 'owner';
+      document.getElementById('studio-locked-notice').classList.toggle('hidden', canPublish);
+      document.getElementById('studio-publish-form').classList.toggle('hidden', !canPublish);
+
+      switchProfileModalTab(defaultTab);
+      document.getElementById('profile-studio-modal').classList.remove('hidden');
+    }
+
+    function backToMainMenuFromProfile() {
+      closeModal('profile-studio-modal');
+    }
+
+    function toggleSessionSwitcher() {
+      document.getElementById('discreet-session-box').classList.toggle('hidden');
+    }
+
+    function switchProfileModalTab(tab) {
+      const tabs = ['profile', 'services', 'deliveries', 'studio'];
+      tabs.forEach(t => {
+        document.getElementById(`pm-view-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`pm-tab-${t}`).className = t === tab
+          ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold'
+          : 'px-3 py-1.5 rounded-xl text-zinc-400 hover:text-white text-xs font-bold';
+      });
+      if (tab === 'deliveries') renderMyDeliveriesList();
+    }
+
+    function renderBuiltInAvatarsGrid() {
+      const grid = document.getElementById('built-in-avatars-grid');
+      grid.innerHTML = appAvatars.map(av => {
+        const selected = draftAvatarType === 'preset' && draftAvatarValue === av.id;
+        return `
+          <button type="button" onclick="selectBuiltInAvatar('${av.id}')" class="p-1.5 rounded-xl border ${selected ? 'border-indigo-400 bg-indigo-500/20' : 'border-white/10 bg-obsidian-900'} flex flex-col items-center gap-1 transition">
+            <div class="w-9 h-9 rounded-lg overflow-hidden">${av.svg}</div>
+            <span class="text-[9px] text-zinc-300 truncate w-full text-center">${av.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectBuiltInAvatar(avId) {
+      draftAvatarType = 'preset';
+      draftAvatarValue = avId;
+      renderBuiltInAvatarsGrid();
+      updateProfilePreviewAvatar();
+    }
+
+    function handleGalleryAvatarUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        draftAvatarType = 'upload';
+        draftAvatarValue = ev.target.result;
+        renderBuiltInAvatarsGrid();
+        updateProfilePreviewAvatar();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetAvatarToInitials() {
+      draftAvatarType = 'initials';
+      draftAvatarValue = '';
+      renderBuiltInAvatarsGrid();
+      updateProfilePreviewAvatar();
+    }
+
+    function selectProfileFrame(frame) {
+      if ((frame === 'gold' || frame === 'diamond' || frame === 'solar') && !hasVipAccess()) {
+        showToast('Upgrade to a VIP plan or receive a VIP gift to unlock this avatar frame.');
+        return;
+      }
+      if (frame === 'royal' && activeRole !== 'owner') {
+        showToast('Royal Owner frame is exclusive to the platform founder.');
+        return;
+      }
+      draftFrame = frame;
+      updateProfilePreviewAvatar();
+    }
+
+    function updateProfilePreviewAvatar() {
+      const nameVal = document.getElementById('prof-edit-name').value.trim() || roleProfiles[activeRole].name;
+      const colorVal = document.getElementById('prof-edit-color').value;
+      const preview = document.getElementById('prof-preview-avatar');
+      const ring = getFrameRingClasses(draftFrame);
+      preview.className = `w-16 h-16 rounded-2xl ${colorVal} text-white font-black text-xl flex items-center justify-center shrink-0 overflow-hidden border border-white/15 shadow-lg ${ring}`;
+      preview.innerHTML = getAvatarInnerHTML({
+        name: nameVal,
+        avatarType: draftAvatarType,
+        avatarValue: draftAvatarValue
+      });
+    }
+
+    function saveActiveUserProfile(e) {
+      e.preventDefault();
+      const prof = roleProfiles[activeRole];
+      prof.name = document.getElementById('prof-edit-name').value.trim() || prof.name;
+      prof.color = document.getElementById('prof-edit-color').value;
+      prof.phone = document.getElementById('prof-edit-phone').value.trim();
+      prof.email = document.getElementById('prof-edit-email').value.trim();
+      prof.bio = document.getElementById('prof-edit-bio').value.trim();
+      prof.status = document.getElementById('prof-edit-status').value.trim();
+      prof.avatarType = draftAvatarType;
+      prof.avatarValue = draftAvatarValue;
+      prof.frame = draftFrame;
+      prof.soonerUpdates = document.getElementById('prof-sooner-updates').checked;
+      prof.socials = {
+        instagram: document.getElementById('prof-edit-instagram').value.trim(),
+        tiktok: document.getElementById('prof-edit-tiktok').value.trim(),
+        youtube: document.getElementById('prof-edit-youtube').value.trim(),
+        spotify: document.getElementById('prof-edit-spotify').value.trim(),
+        apple: document.getElementById('prof-edit-apple').value.trim(),
+        soundcloud: document.getElementById('prof-edit-soundcloud').value.trim(),
+        x: document.getElementById('prof-edit-x').value.trim()
+      };
+
+      const artistRec = getCurrentArtistRecord();
+      if (artistRec) {
+        artistRec.name = prof.name;
+        artistRec.color = prof.color;
+        artistRec.bio = prof.bio || artistRec.bio;
+        artistRec.status = prof.status || artistRec.status;
+        artistRec.avatarType = prof.avatarType;
+        artistRec.avatarValue = prof.avatarValue;
+        artistRec.socials = { ...prof.socials };
+      }
+
+      switchRole(activeRole);
+      closeModal('profile-studio-modal');
+      showToast('Profile updated!');
+    }
+
+    // ==================== CREATOR SERVICES & WHISH PAYOUTS EDITOR ====================
+    function renderCreatorServicesEditor() {
+      const artistRec = getCurrentArtistRecord();
+      document.getElementById('services-locked-notice').classList.toggle('hidden', Boolean(artistRec));
+      document.getElementById('creator-services-editor').classList.toggle('hidden', !artistRec);
+      if (!artistRec) return;
+
+      document.getElementById('my-whish-number').value = artistRec.whishNumber || '';
+      document.getElementById('my-extra-payment').value = artistRec.extraPayment || '';
+
+      const list = document.getElementById('my-services-list');
+      if (!artistRec.services || artistRec.services.length === 0) {
+        list.innerHTML = `<p class="text-xs text-zinc-400">No services added yet. Use the form above to add your first service.</p>`;
+        return;
+      }
+
+      list.innerHTML = artistRec.services.map(s => `
+        <div class="p-3 rounded-xl bg-obsidian-950 border border-white/10 space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="edit-svc-title-${s.id}" value="${s.title.replace(/"/g, '&quot;')}" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-obsidian-900 border border-white/10 text-xs text-white font-bold" />
+            <input type="text" id="edit-svc-price-${s.id}" value="${s.price.replace(/"/g, '&quot;')}" class="px-2.5 py-1.5 rounded-lg bg-obsidian-900 border border-white/10 text-xs text-emerald-300 font-mono font-bold" />
+          </div>
+          <input type="text" id="edit-svc-desc-${s.id}" value="${(s.desc || '').replace(/"/g, '&quot;')}" placeholder="Service description..." class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian-900 border border-white/10 text-[11px] text-zinc-300" />
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" onclick="saveEditedCreatorService('${s.id}')" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">Save</button>
+            <button type="button" onclick="deleteMyCreatorService('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[11px] font-bold">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveMyCreatorPayoutSettings() {
+      const artistRec = getCurrentArtistRecord();
+      if (!artistRec) return;
+      artistRec.whishNumber = document.getElementById('my-whish-number').value.trim() || '70 669 606';
+      artistRec.extraPayment = document.getElementById('my-extra-payment').value.trim();
+      renderIndieArtists();
+      if (selectedIndieId === artistRec.id) openIndieDetail(artistRec.id);
+      showToast('Whish payout settings saved!');
+    }
+
+    function addMyCreatorService(e) {
+      e.preventDefault();
+      const artistRec = getCurrentArtistRecord();
+      if (!artistRec) return;
+      const title = document.getElementById('new-svc-title').value.trim();
+      const price = document.getElementById('new-svc-price').value.trim();
+      const desc = document.getElementById('new-svc-desc').value.trim();
+
+      if (!artistRec.services) artistRec.services = [];
+      artistRec.services.push({
+        id: 'svc-' + Date.now(),
+        title,
+        price,
+        desc
+      });
+
+      document.getElementById('new-svc-title').value = '';
+      document.getElementById('new-svc-price').value = '';
+      document.getElementById('new-svc-desc').value = '';
+      renderCreatorServicesEditor();
+      renderIndieArtists();
+      if (selectedIndieId === artistRec.id) openIndieDetail(artistRec.id);
+      showToast(`Added "${title}" to your services!`);
+    }
+
+    function saveEditedCreatorService(svcId) {
+      const artistRec = getCurrentArtistRecord();
+      if (!artistRec || !artistRec.services) return;
+      const svc = artistRec.services.find(s => s.id === svcId);
+      if (!svc) return;
+      svc.title = document.getElementById(`edit-svc-title-${svcId}`).value.trim() || svc.title;
+      svc.price = document.getElementById(`edit-svc-price-${svcId}`).value.trim() || svc.price;
+      svc.desc = document.getElementById(`edit-svc-desc-${svcId}`).value.trim();
+      renderIndieArtists();
+      if (selectedIndieId === artistRec.id) openIndieDetail(artistRec.id);
+      showToast('Service updated!');
+    }
+
+    function deleteMyCreatorService(svcId) {
+      const artistRec = getCurrentArtistRecord();
+      if (!artistRec || !artistRec.services) return;
+      artistRec.services = artistRec.services.filter(s => s.id !== svcId);
+      renderCreatorServicesEditor();
+      renderIndieArtists();
+      if (selectedIndieId === artistRec.id) openIndieDetail(artistRec.id);
+      showToast('Service removed.');
+    }
+
+    // ==================== PUBLISH TRACK ====================
+    function handlePublishAudioSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      draftAudioUrl = URL.createObjectURL(file);
+      document.getElementById('pub-audio-label').textContent = `Selected: ${file.name}`;
+    }
+
+    function publishNewTrack(e) {
+      e.preventDefault();
+      const prof = roleProfiles[activeRole];
+      const artistRec = getCurrentArtistRecord();
+      const title = document.getElementById('pub-title').value.trim();
+      const space = document.getElementById('pub-space').value;
+      const genre = document.getElementById('pub-genre').value.trim() || 'Original Release';
+      const tier = document.getElementById('pub-tier').value;
+      const lyrics = document.getElementById('pub-lyrics').value.trim() || 'Original release on Melodixia.';
+
+      tracks.unshift({
+        id: 't-' + Date.now(),
+        space: space === 'indie' ? 'discover' : space,
+        indieId: artistRec ? artistRec.id : '',
+        title,
+        artist: prof.name,
+        genre,
+        tier,
+        freq: 311.13,
+        lyrics,
+        audioUrl: draftAudioUrl || ''
+      });
+
+      draftAudioUrl = '';
+      document.getElementById('pub-title').value = '';
+      document.getElementById('pub-genre').value = '';
+      document.getElementById('pub-lyrics').value = '';
+      document.getElementById('pub-audio-label').textContent = 'Choose MP3 or WAV audio file (optional demo synth if skipped)...';
+
+      renderDiscoverTracks();
+      renderBandSpace();
+      if (selectedIndieId) openIndieDetail(selectedIndieId);
+      closeModal('profile-studio-modal');
+      showToast(`"${title}" published to Melodixia!`);
+    }
+
+    // ==================== ROYAL OWNER ADMIN PANEL ====================
+    function openOwnerQueuesModal() {
+      renderOwnerQueues();
+      document.getElementById('owner-queues-modal').classList.remove('hidden');
+    }
+
+    function setGiftDuration(val) {
+      document.getElementById('gift-vip-duration').value = val;
+    }
+
+    function giftFreeVipToUser(e) {
+      e.preventDefault();
+      const recipient = document.getElementById('gift-vip-target').value.trim();
+      const duration = document.getElementById('gift-vip-duration').value.trim() || 'Lifetime';
+      if (!recipient) return;
+
+      giftedVips.unshift({
+        id: 'gv-' + Date.now(),
+        recipient,
+        duration,
+        grantedBy: 'Chris Hebbo 👑'
+      });
+
+      const artistMatch = indieArtists.find(a => a.name.toLowerCase() === recipient.toLowerCase());
+      if (artistMatch) artistMatch.hasGiftedVip = true;
+      if (roleProfiles.listener.name.toLowerCase() === recipient.toLowerCase()) roleProfiles.listener.giftedVip = true;
+      if (roleProfiles.creator.name.toLowerCase() === recipient.toLowerCase()) roleProfiles.creator.giftedVip = true;
+
+      document.getElementById('gift-vip-target').value = '';
+      renderIndieArtists();
+      renderOwnerQueues();
+      showToast(`Gifted Free VIP (${duration}) to ${recipient}!`);
+    }
+
+    function revokeGiftedVip(giftId) {
+      const idx = giftedVips.findIndex(g => g.id === giftId);
+      if (idx === -1) return;
+      const removed = giftedVips.splice(idx, 1)[0];
+      const artistMatch = indieArtists.find(a => a.name.toLowerCase() === removed.recipient.toLowerCase());
+      if (artistMatch) artistMatch.hasGiftedVip = false;
+      if (roleProfiles.listener.name.toLowerCase() === removed.recipient.toLowerCase()) roleProfiles.listener.giftedVip = false;
+      if (roleProfiles.creator.name.toLowerCase() === removed.recipient.toLowerCase()) roleProfiles.creator.giftedVip = false;
+
+      renderIndieArtists();
+      renderOwnerQueues();
+      showToast(`Revoked VIP access from ${removed.recipient}.`);
+    }
+
+    function giftVipToIndieArtist(indieId) {
+      const artist = indieArtists.find(a => a.id === indieId);
+      if (!artist) return;
+      artist.hasGiftedVip = true;
+      giftedVips.unshift({
+        id: 'gv-' + Date.now(),
+        recipient: artist.name,
+        duration: 'Lifetime',
+        grantedBy: 'Chris Hebbo 👑'
+      });
+      renderIndieArtists();
+      renderOwnerQueues();
+      showToast(`Gifted Free Lifetime VIP to ${artist.name}!`);
+    }
+
+    function manageOwnerSubscription(subId, actionLabel) {
+      const idx = activeSubscriptions.findIndex(s => s.id === subId);
+      if (idx === -1) return;
+      const sub = activeSubscriptions[idx];
+      if (actionLabel === 'Revoked' || actionLabel === 'Refunded' || actionLabel === 'Cancelled') {
+        activeSubscriptions.splice(idx, 1);
+      }
+      renderOwnerQueues();
+      showToast(`Subscription for ${sub.member} marked as ${actionLabel}.`);
+    }
+
+    function applyModerationAction(e) {
+      e.preventDefault();
+      const userName = document.getElementById('mod-target-name').value.trim();
+      const action = document.getElementById('mod-action-type').value;
+      const reason = document.getElementById('mod-reason').value.trim() || 'Community guidelines enforcement';
+      if (!userName) return;
+
+      const existing = moderationRecords.find(m => m.userName.toLowerCase() === userName.toLowerCase());
+      if (existing) {
+        existing.action = action;
+        existing.reason = reason;
+        existing.updatedAt = 'Just now';
+      } else {
+        moderationRecords.unshift({
+          id: 'mod-' + Date.now(),
+          userName,
+          action,
+          reason,
+          updatedAt: 'Just now'
+        });
+      }
+
+      document.getElementById('mod-target-name').value = '';
+      document.getElementById('mod-reason').value = '';
+      renderModerationBannerForUser(roleProfiles[activeRole].name);
+      renderOwnerQueues();
+      showToast(`${userName} has been ${action}.`);
+    }
+
+    function reinstateModeratedUser(modId) {
+      const idx = moderationRecords.findIndex(m => m.id === modId);
+      if (idx === -1) return;
+      const removed = moderationRecords.splice(idx, 1)[0];
+      renderModerationBannerForUser(roleProfiles[activeRole].name);
+      renderOwnerQueues();
+      showToast(`Reinstated ${removed.userName}.`);
+    }
+
+    function approveCreatorFromObj(appObj) {
+      const services = [];
+      if (appObj.starterService) {
+        const parts = appObj.starterService.split('—');
+        services.push({
+          id: 'svc-' + Date.now(),
+          title: (parts[0] || appObj.starterService).trim(),
+          price: (parts[1] || '$20').trim(),
+          desc: 'Creator service paid directly via Whish Money.'
+        });
+      }
+      indieArtists.push({
+        id: 'indie-' + Date.now(),
+        name: appObj.name,
+        genre: appObj.genre,
+        color: 'bg-emerald-500',
+        avatarType: 'preset',
+        avatarValue: 'av2',
+        whishNumber: appObj.whishNumber || '70 669 606',
+        extraPayment: '',
+        hasGiftedVip: false,
+        isFounder: false,
+        bio: appObj.bio,
+        status: appObj.status,
+        socials: appObj.socials || {},
+        services,
+        inbox: []
+      });
+      renderIndieArtists();
+    }
+
+    function approvePendingCreator(appId) {
+      const idx = pendingCreators.findIndex(c => c.id === appId);
+      if (idx === -1) return;
+      const appObj = pendingCreators.splice(idx, 1)[0];
+      approveCreatorFromObj(appObj);
+      renderOwnerQueues();
+      showToast(`Approved ${appObj.name} as a free Melodixia Artist!`);
+    }
+
+    function approvePendingRefund(refId) {
+      const idx = pendingRefunds.findIndex(r => r.id === refId);
+      if (idx === -1) return;
+      const rf = pendingRefunds.splice(idx, 1)[0];
+      renderOwnerQueues();
+      showToast(`Approved Whish refund to ${rf.name} (${rf.phone}).`);
+    }
+
+    function renderOwnerQueues() {
+      const total = pendingCreators.length + pendingRefunds.length;
+      document.getElementById('pending-total-count').textContent = total;
+
+      // Gifted VIPs
+      const gvList = document.getElementById('gifted-vips-list');
+      gvList.innerHTML = giftedVips.length === 0
+        ? `<p class="text-[11px] text-zinc-400">No active VIP gifts.</p>`
+        : giftedVips.map(g => `
+            <div class="p-2.5 rounded-xl bg-obsidian-950/85 border border-lime-400/25 flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-white">${g.recipient}</span>
+                <span class="ml-1.5 px-2 py-0.5 rounded bg-lime-500/20 text-lime-300 text-[10px] font-mono font-bold">${g.duration}</span>
+              </div>
+              <button type="button" onclick="revokeGiftedVip('${g.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/35 text-rose-300 text-[11px] font-bold">
+                Revoke
+              </button>
+            </div>
+          `).join('');
+
+      // Active Subscriptions
+      const subList = document.getElementById('owner-subscriptions-list');
+      subList.innerHTML = activeSubscriptions.length === 0
+        ? `<p class="text-[11px] text-zinc-400">No active paid subscriptions.</p>`
+        : activeSubscriptions.map(s => `
+            <div class="p-2.5 rounded-xl bg-obsidian-900 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-white">${s.member}</span>
+                <span class="block text-[11px] text-amber-300">${s.plan} • ${s.payment}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="manageOwnerSubscription('${s.id}', 'Revoked')" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[10px] font-bold">Revoke</button>
+                <button type="button" onclick="manageOwnerSubscription('${s.id}', 'Refunded')" class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[10px] font-bold">Refund</button>
+                <button type="button" onclick="manageOwnerSubscription('${s.id}', 'Cancelled')" class="px-2 py-1 rounded-lg bg-white/10 text-zinc-200 text-[10px] font-bold">Cancel</button>
+              </div>
+            </div>
+          `).join('');
+
+      // Moderation Records
+      const modList = document.getElementById('moderation-records-list');
+      modList.innerHTML = moderationRecords.length === 0
+        ? `<p class="text-[11px] text-zinc-400">No active warnings, kicks, or bans.</p>`
+        : moderationRecords.map(m => `
+            <div class="p-2.5 rounded-xl bg-obsidian-900 border border-white/10 flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-white">${m.userName}</span>
+                <span class="ml-1.5 px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-mono font-bold">${m.action}</span>
+                <span class="block text-[11px] text-zinc-400">${m.reason}</span>
+              </div>
+              <button type="button" onclick="reinstateModeratedUser('${m.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-bold shrink-0">Reinstate</button>
+            </div>
+          `).join('');
+
+      // Pending Creators
+      const pcList = document.getElementById('pending-creators-list');
+      pcList.innerHTML = pendingCreators.length === 0
+        ? `<p class="text-[11px] text-zinc-400">No pending artist applications.</p>`
+        : pendingCreators.map(c => `
+            <div class="p-3 rounded-xl bg-obsidian-950 border border-white/10 flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-white">${c.name}</span>
+                <span class="block text-[11px] text-zinc-400">${c.genre} • Whish: ${c.whishNumber}</span>
+              </div>
+              <button type="button" onclick="approvePendingCreator('${c.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-obsidian-950 text-xs font-extrabold">Approve ($0)</button>
+            </div>
+          `).join('');
+
+      // Pending Refunds
+      const prList = document.getElementById('pending-refunds-list');
+      prList.innerHTML = pendingRefunds.length === 0
+        ? `<p class="text-[11px] text-zinc-400">No pending 48-hour refund requests.</p>`
+        : pendingRefunds.map(r => `
+            <div class="p-3 rounded-xl bg-obsidian-950 border border-white/10 flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-white">${r.name} (${r.phone})</span>
+                <span class="block text-[11px] text-zinc-400">${r.reason} • ${r.submitted}</span>
+              </div>
+              <button type="button" onclick="approvePendingRefund('${r.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-extrabold">Approve Refund</button>
+            </div>
+          `).join('');
+    }
+
+    // ==================== MINI AUDIO PLAYER ====================
+    function playTrack(trackId) {
+      const track = tracks.find(t => t.id === trackId);
+      if (!track) return;
+
+      stopAudioPlayback();
+      currentTrack = track;
+      isPlaying = true;
+      elapsedSec = 0;
+
+      document.getElementById('mini-player').classList.remove('hidden');
+      document.getElementById('player-title').textContent = track.title;
+      document.getElementById('player-artist').textContent = track.artist;
+      document.getElementById('player-play-btn').textContent = '❚❚';
+      document.getElementById('player-badge').classList.toggle('hidden', track.tier === 'public');
+
+      if (track.audioUrl) {
+        htmlAudioPlayer = new Audio(track.audioUrl);
+        htmlAudioPlayer.play().catch(() => {});
+        htmlAudioPlayer.ontimeupdate = () => {
+          const cur = htmlAudioPlayer.currentTime || 0;
+          const dur = htmlAudioPlayer.duration || 20;
+          document.getElementById('player-time').textContent = `${formatSeconds(cur)} / ${formatSeconds(dur)}`;
+        };
+        htmlAudioPlayer.onended = () => {
+          isPlaying = false;
+          document.getElementById('player-play-btn').textContent = '▶';
+        };
+      } else {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(track.freq || 261.63, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 1.4);
+        } catch (err) {}
+
+        document.getElementById('player-time').textContent = '0:00 / 0:20';
+        synthInterval = setInterval(() => {
+          if (!isPlaying) return;
+          elapsedSec += 1;
+          if (elapsedSec >= 20) {
+            isPlaying = false;
+            document.getElementById('player-play-btn').textContent = '▶';
+            clearInterval(synthInterval);
+            return;
+          }
+          document.getElementById('player-time').textContent = `${formatSeconds(elapsedSec)} / 0:20`;
+        }, 1000);
+      }
+    }
+
+    function togglePlayPause() {
+      if (!currentTrack) return;
+      isPlaying = !isPlaying;
+      document.getElementById('player-play-btn').textContent = isPlaying ? '❚❚' : '▶';
+      if (htmlAudioPlayer) {
+        if (isPlaying) htmlAudioPlayer.play().catch(() => {});
+        else htmlAudioPlayer.pause();
+      }
+    }
+
+    function stopAudioPlayback() {
+      if (synthInterval) {
+        clearInterval(synthInterval);
+        synthInterval = null;
+      }
+      if (htmlAudioPlayer) {
+        htmlAudioPlayer.pause();
+        htmlAudioPlayer = null;
+      }
+    }
+
+    function closePlayer() {
+      stopAudioPlayback();
+      isPlaying = false;
+      currentTrack = null;
+      document.getElementById('mini-player').classList.add('hidden');
+    }
+
+    // ==================== UTILITIES ====================
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function copyWhishNumber(num) {
+      const temp = document.createElement('input');
+      temp.value = num;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`Copied Whish number: ${num}`);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
+    }
+
+    // ==================== INITIALIZE APP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      switchRole('listener');
+      switchSpace('discover');
+      renderBandSpace();
+      renderIndieArtists();
+      renderOwnerQueues();
+    });
+  </script>
+</body>
+</html>
