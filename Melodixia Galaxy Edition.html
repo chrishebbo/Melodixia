@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Melodixia — Cosmic Music & Songwriting Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            obsidian: '#07070c',
+            nebula: '#121024',
+            cosmic: '#1b1636'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      background-color: #07070c;
+      color: #f4f4f6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .aurora-bg {
+      position: fixed;
+      inset: -25%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 55% 42% at 20% 22%, rgba(99, 102, 241, 0.30), transparent 65%),
+        radial-gradient(ellipse 50% 38% at 82% 24%, rgba(16, 185, 129, 0.24), transparent 65%),
+        radial-gradient(ellipse 68% 48% at 50% 88%, rgba(168, 85, 247, 0.26), transparent 65%);
+      animation: auroraDrift 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-2%, -1.5%, 0) scale(1); opacity: 0.85; }
+      50% { transform: translate3d(2.5%, 2%, 0) scale(1.07); opacity: 1; }
+      100% { transform: translate3d(-1.5%, 3%, 0) scale(1.02); opacity: 0.9; }
+    }
+
+    .starfield-slow, .starfield-fast {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .starfield-slow {
+      background-image:
+        radial-gradient(1.5px 1.5px at 24px 36px, rgba(255,255,255,0.9), transparent),
+        radial-gradient(1px 1px at 90px 140px, rgba(165,180,252,0.85), transparent),
+        radial-gradient(1.5px 1.5px at 170px 80px, rgba(110,231,183,0.8), transparent),
+        radial-gradient(1px 1px at 240px 210px, rgba(255,255,255,0.75), transparent),
+        radial-gradient(2px 2px at 310px 55px, rgba(216,180,254,0.95), transparent);
+      background-size: 350px 260px;
+      animation: starsFloatSlow 52s linear infinite, starTwinkle 3.8s ease-in-out infinite alternate;
+    }
+
+    .starfield-fast {
+      background-image:
+        radial-gradient(1px 1px at 50px 90px, rgba(255,255,255,0.7), transparent),
+        radial-gradient(1.5px 1.5px at 140px 30px, rgba(196,181,253,0.8), transparent),
+        radial-gradient(1px 1px at 210px 175px, rgba(52,211,153,0.7), transparent);
+      background-size: 260px 220px;
+      animation: starsFloatFast 30s linear infinite;
+    }
+
+    @keyframes starsFloatSlow {
+      from { background-position: 0 0; }
+      to { background-position: 350px -260px; }
+    }
+
+    @keyframes starsFloatFast {
+      from { background-position: 0 0; }
+      to { background-position: -260px -220px; }
+    }
+
+    @keyframes starTwinkle {
+      0% { opacity: 0.55; }
+      100% { opacity: 1; }
+    }
+
+    .glass {
+      background: rgba(18, 16, 36, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .aurora-border {
+      box-shadow: 0 0 28px rgba(99, 102, 241, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      animation: pulseGlow 5s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 22px rgba(99, 102, 241, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+      100% { box-shadow: 0 0 36px rgba(16, 185, 129, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-card {
+      animation: fadeSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .animate-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(129, 140, 248, 0.42);
+      box-shadow: 0 12px 26px rgba(7, 7, 12, 0.6);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.92) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-panel {
+      animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .btn-press {
+      transition: transform 0.14s ease, filter 0.18s ease, background-color 0.18s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.94);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 15px;
+    }
+    .eq-bars span {
+      width: 3px;
+      background: linear-gradient(to top, #6366f1, #34d399);
+      border-radius: 999px;
+      height: 4px;
+      transition: height 0.2s ease;
+    }
+    .eq-playing span:nth-child(1) { animation: eqBounce 0.62s ease-in-out infinite alternate; }
+    .eq-playing span:nth-child(2) { animation: eqBounce 0.44s ease-in-out 0.14s infinite alternate; }
+    .eq-playing span:nth-child(3) { animation: eqBounce 0.74s ease-in-out 0.06s infinite alternate; }
+    .eq-playing span:nth-child(4) { animation: eqBounce 0.52s ease-in-out 0.22s infinite alternate; }
+
+    @keyframes eqBounce {
+      0% { height: 3px; }
+      100% { height: 15px; }
+    }
+
+    .frame-royal {
+      box-shadow: 0 0 0 2px #f59e0b, 0 0 16px rgba(245, 158, 11, 0.78);
+      animation: royalSpinGlow 3s ease-in-out infinite alternate;
+    }
+    @keyframes royalSpinGlow {
+      from { box-shadow: 0 0 0 2px #f59e0b, 0 0 12px rgba(245, 158, 11, 0.6); }
+      to { box-shadow: 0 0 0 2.5px #fde68a, 0 0 22px rgba(245, 158, 11, 0.95); }
+    }
+    .frame-aurora {
+      box-shadow: 0 0 0 2px #34d399, 0 0 15px rgba(52, 211, 153, 0.65);
+    }
+    .frame-nebula {
+      box-shadow: 0 0 0 2px #a855f7, 0 0 15px rgba(168, 85, 247, 0.65);
+    }
+    .frame-celestial {
+      box-shadow: 0 0 0 2px #38bdf8, 0 0 15px rgba(56, 189, 248, 0.65);
+    }
+    .frame-solar {
+      box-shadow: 0 0 0 2px #f59e0b, 0 0 15px rgba(244, 63, 94, 0.65);
+    }
+    .frame-galaxy {
+      box-shadow: 0 0 0 2px #c084fc, 0 0 16px rgba(192, 132, 252, 0.75), 0 0 26px rgba(52, 211, 153, 0.45);
+      animation: galaxyPulse 2.8s ease-in-out infinite alternate;
+    }
+    @keyframes galaxyPulse {
+      0% { box-shadow: 0 0 0 2px #818cf8, 0 0 14px rgba(129, 140, 248, 0.7); }
+      100% { box-shadow: 0 0 0 2.5px #34d399, 0 0 22px rgba(192, 132, 252, 0.9); }
+    }
+    .galaxy-banner-anim {
+      background: linear-gradient(125deg, #1e1b4b, #581c87, #065f46, #312e81);
+      background-size: 250% 250%;
+      animation: galaxyBannerShift 7s ease infinite;
+    }
+    @keyframes galaxyBannerShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+  </style>
+</head>
+<body class="h-[100dvh] flex flex-col relative overflow-hidden selection:bg-indigo-500 selection:text-white">
+  <!-- ANIMATED COSMIC BACKGROUND -->
+  <div class="aurora-bg"></div>
+  <div class="starfield-slow"></div>
+  <div class="starfield-fast"></div>
+
+  <!-- TOP HEADER -->
+  <header class="shrink-0 z-30 glass border-b border-white/10">
+    <div class="max-w-4xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+      <!-- App Icon & Title -->
+      <div class="flex items-center gap-2.5 select-none group" title="Melodixia">
+        <div class="w-9 h-9 rounded-xl bg-[#05060d] ring-1 ring-purple-400/50 shadow-lg shadow-purple-950/70 flex items-center justify-center relative overflow-hidden transition-transform duration-300 group-hover:scale-105">
+          <!-- Deep space aurora glow matching the uploaded emblem -->
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_24%_22%,rgba(52,211,153,0.35),transparent_55%),radial-gradient(circle_at_78%_26%,rgba(168,85,247,0.42),transparent_58%),radial-gradient(circle_at_50%_75%,rgba(56,189,248,0.22),transparent_65%)]"></div>
+          <svg viewBox="0 0 120 120" class="w-8 h-8 relative z-10 drop-shadow-[0_0_12px_rgba(192,132,252,0.85)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="melodyGlassM" x1="20" y1="20" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="35%" stop-color="#f8fafc" />
+                <stop offset="72%" stop-color="#e9d5ff" />
+                <stop offset="100%" stop-color="#bae6fd" />
+              </linearGradient>
+              <linearGradient id="melodyInnerFold" x1="28" y1="36" x2="94" y2="92" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#6b21a8" />
+                <stop offset="45%" stop-color="#c084fc" />
+                <stop offset="78%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#2dd4bf" />
+              </linearGradient>
+              <linearGradient id="melodyEdgeGlow" x1="20" y1="18" x2="100" y2="102" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="45%" stop-color="#67e8f9" />
+                <stop offset="80%" stop-color="#d8b4fe" />
+                <stop offset="100%" stop-color="#34d399" />
+              </linearGradient>
+            </defs>
+
+            <!-- Tiny star specks around the cosmos -->
+            <circle cx="22" cy="24" r="1.4" fill="#ffffff" opacity="0.85" />
+            <circle cx="98" cy="22" r="1.6" fill="#e9d5ff" opacity="0.9" />
+            <circle cx="18" cy="96" r="1.3" fill="#67e8f9" opacity="0.85" />
+            <circle cx="102" cy="90" r="1.4" fill="#ffffff" opacity="0.8" />
+
+            <!-- Inner folded aurora ribbon behind the left arch, center valley, and right slope -->
+            <path d="M31 44 C41 44, 45 69, 59 77 C69 69, 77 40, 92 40 L89 96 L74 96 L76 63 L60 82 L43 62 L42 96 L31 96 Z"
+                  fill="url(#melodyInnerFold)" />
+
+            <!-- Upper-left column + swept arch down to center point -->
+            <path d="M22 65 V29 C22 24.5 27.5 22.5 31 25.8 L60 54.5 L89 25.8 C92.5 22.5 98 24.5 98 29 V39 C87.5 40 81 52 69 72 C64.5 79.5 55.5 79.5 51 72 C42.5 58 37.5 50 32.5 50 V63 Z"
+                  fill="url(#melodyGlassM)" stroke="url(#melodyEdgeGlow)" stroke-width="2.2" stroke-linejoin="round" />
+
+            <!-- Split lower-left foot -->
+            <path d="M22 96 V74.5 C29.5 73.5 36.5 69 42.5 62 L42.5 96 Z"
+                  fill="url(#melodyGlassM)" stroke="url(#melodyEdgeGlow)" stroke-width="2" stroke-linejoin="round" />
+
+            <!-- Split lower-right leg -->
+            <path d="M81.5 96 V64.5 C81.5 58.5 88.5 53.5 98 52.5 V96 Z"
+                  fill="url(#melodyGlassM)" stroke="url(#melodyEdgeGlow)" stroke-width="2" stroke-linejoin="round" />
+
+            <!-- Four-point star sparkles & glowing orbs -->
+            <path d="M60 63 L61.6 67.2 L65.8 68.8 L61.6 70.4 L60 74.6 L58.4 70.4 L54.2 68.8 L58.4 67.2 Z" fill="#ffffff" />
+            <circle cx="28" cy="21" r="2.2" fill="#ffffff" />
+            <circle cx="92" cy="74" r="2" fill="#a5f3fc" />
+          </svg>
+        </div>
+        <span class="font-extrabold tracking-tight text-base bg-gradient-to-r from-white via-indigo-200 to-emerald-200 bg-clip-text text-transparent">Melodixia</span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="owner-admin-btn" onclick="openModal('admin-modal')" class="hidden btn-press px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-bold">
+          👑 Admin
+        </button>
+        <span id="header-plan-pill" class="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-semibold text-zinc-300 hidden sm:inline-block">
+          Free Plan
+        </span>
+        <button id="header-signin-btn" onclick="openModal('auth-modal')" class="btn-press px-2.5 py-1 rounded-lg bg-indigo-600/80 hover:bg-indigo-600 border border-indigo-400/40 text-[11px] font-bold text-white">
+          Sign In
+        </button>
+        <button onclick="openProfileModal()" class="btn-press flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full glass border border-white/15">
+          <div id="top-avatar" class="w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center text-[11px] font-bold overflow-hidden">G</div>
+          <span id="top-username" class="text-[11px] font-semibold text-zinc-100 max-w-[75px] truncate">Guest</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SUB NAV -->
+    <div class="max-w-4xl mx-auto px-3 pb-2 flex items-center gap-1.5 overflow-x-auto">
+      <button id="tab-btn-discover" onclick="switchTab('discover')" class="btn-press px-3 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition shadow-md shadow-indigo-600/30 whitespace-nowrap">Discover</button>
+      <button id="tab-btn-bands" onclick="switchTab('bands')" class="btn-press px-3 py-1 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white transition whitespace-nowrap">Bands</button>
+      <button id="tab-btn-artists" onclick="switchTab('artists')" class="btn-press px-3 py-1 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white transition whitespace-nowrap">Artists &amp; Services</button>
+      <button id="tab-btn-subscriptions" onclick="switchTab('subscriptions')" class="btn-press px-3 py-1 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white transition whitespace-nowrap">✦ Subscriptions</button>
+      <button id="tab-btn-inbox" onclick="switchTab('inbox')" class="btn-press px-3 py-1 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white transition whitespace-nowrap flex items-center gap-1">
+        <span>📥 Inbox</span>
+        <span id="nav-inbox-badge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-500 text-obsidian text-[9px] font-black">0</span>
+      </button>
+      <button onclick="openModal('upload-modal')" class="btn-press ml-auto px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 whitespace-nowrap">
+        + Upload
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="relative z-10 flex-1 min-h-0 overflow-y-auto max-w-4xl w-full mx-auto px-3 py-3 space-y-3">
+    <!-- TAB 1: DISCOVER -->
+    <section id="view-discover" class="space-y-2.5">
+      <div class="glass aurora-border animate-card rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-300">Cosmic Soundstage</span>
+          <h1 class="text-base sm:text-lg font-black text-white leading-tight">Original Tracks &amp; Acoustic Demos</h1>
+          <p class="text-[11px] text-zinc-300 mt-0.5 line-clamp-2">Stream indie releases, upload MP3/WAV masters, or commission custom songwriting.</p>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <button onclick="openModal('apply-modal')" class="btn-press px-3 py-1.5 rounded-lg bg-white text-obsidian text-[11px] font-extrabold">Join as Artist ($0)</button>
+          <button onclick="switchTab('subscriptions')" class="btn-press px-3 py-1.5 rounded-lg glass border border-white/15 text-[11px] font-bold text-white">Subscriptions</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <input id="search-tracks" oninput="renderTracks()" type="text" placeholder="Search songs, genres, or artists..." class="w-full px-3.5 py-2 rounded-xl glass text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-indigo-400 transition" />
+        <select id="filter-tracks" onchange="renderTracks()" class="px-2.5 py-2 rounded-xl glass text-xs text-zinc-200 focus:outline-none">
+          <option value="all">All</option>
+          <option value="free">Public</option>
+          <option value="vip">VIP Vault</option>
+        </select>
+      </div>
+
+      <div id="tracks-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- TAB 2: BANDS -->
+    <section id="view-bands" class="hidden space-y-2.5">
+      <div class="glass aurora-border animate-card rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div>
+          <h2 class="text-base font-black text-white">Featured Bands &amp; Live Collectives</h2>
+          <p class="text-[11px] text-zinc-300 mt-0.5">Create a new band collective or join an existing band roster.</p>
+        </div>
+        <button onclick="openCreateBandModal()" class="btn-press px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold shrink-0">+ Create Band</button>
+      </div>
+      <div id="bands-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- TAB 3: ARTISTS & SONGWRITING SERVICES -->
+    <section id="view-artists" class="hidden space-y-2.5">
+      <div class="glass aurora-border animate-card rounded-2xl p-3.5 flex items-center justify-between gap-2.5">
+        <div>
+          <h2 class="text-base font-black text-white">Independent Artists &amp; Songwriters</h2>
+          <p class="text-[11px] text-zinc-300 mt-0.5">Book lyrics, toplines, full custom songs, or vocal features via Whish.</p>
+        </div>
+        <button onclick="openModal('apply-modal')" class="btn-press px-3 py-1.5 rounded-lg bg-emerald-500 text-obsidian text-[11px] font-extrabold shrink-0">+ List Profile</button>
+      </div>
+      <div id="featured-artist-spotlight"></div>
+      <div id="artists-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- TAB 4: DEDICATED SUBSCRIPTIONS PANEL -->
+    <section id="view-subscriptions" class="hidden space-y-3">
+      <div class="glass aurora-border animate-card rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">Payment + Royal Owner Approval</span>
+          <h2 class="text-base sm:text-lg font-black text-white">Solar, Nebula &amp; Galaxy Subscriptions</h2>
+          <p class="text-[11px] text-zinc-300">Pressing Activate opens Whish payment verification — nothing activates automatically until the Owner approves.</p>
+        </div>
+        <div class="flex gap-1.5 shrink-0">
+          <button onclick="selectSubscriptionPlan('free')" id="plan-btn-free" class="btn-press px-2.5 py-1.5 rounded-lg glass border border-white/15 text-[10px] font-bold text-zinc-200">Listener Free ($0)</button>
+          <button onclick="selectSubscriptionPlan('artist_free')" id="plan-btn-artist_free" class="btn-press px-2.5 py-1.5 rounded-lg glass border border-white/15 text-[10px] font-bold text-zinc-200">Artist Free ($0)</button>
+        </div>
+      </div>
+
+      <!-- LISTENER SUBSCRIPTIONS -->
+      <div class="space-y-2">
+        <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-300 px-0.5">🎧 Listener Subscriptions</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="glass animate-card rounded-2xl p-3.5 border border-amber-400/35 flex flex-col justify-between space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-amber-300">☀️ 1. Listener Solar</span>
+                <span class="text-xs font-black text-white">$3 / mo</span>
+              </div>
+              <p class="text-[11px] text-zinc-300 mt-1.5">Unlocks VIP Vault tracks and the exclusive <span class="text-amber-300 font-semibold">Solar</span> profile banner &amp; frame.</p>
+            </div>
+            <button onclick="selectSubscriptionPlan('listener_solar')" id="plan-btn-listener_solar" class="btn-press w-full py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-rose-600 text-white text-[11px] font-extrabold">Activate ($3/mo)</button>
+          </div>
+
+          <div class="glass animate-card rounded-2xl p-3.5 border border-purple-400/40 flex flex-col justify-between space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-fuchsia-300">🔮 2. Listener Nebula</span>
+                <span class="text-xs font-black text-white">$5 / mo</span>
+              </div>
+              <p class="text-[11px] text-zinc-300 mt-1.5">Everything in Solar + early acoustic demos and the <span class="text-fuchsia-300 font-semibold">Nebula</span> profile banner &amp; frame.</p>
+            </div>
+            <button onclick="selectSubscriptionPlan('listener_nebula')" id="plan-btn-listener_nebula" class="btn-press w-full py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white text-[11px] font-extrabold">Activate ($5/mo)</button>
+          </div>
+
+          <div class="galaxy-banner-anim animate-card rounded-2xl p-3.5 border border-emerald-300/50 shadow-lg shadow-purple-900/30 flex flex-col justify-between space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-white">🌌 3. Listener Galaxy</span>
+                <span class="text-xs font-black text-emerald-200">$8 / mo</span>
+              </div>
+              <p class="text-[11px] text-indigo-100 mt-1.5">Full Vault access + animated <span class="text-emerald-200 font-semibold">Galaxy</span> banner, Galaxy Cosmos frame &amp; Elite badge.</p>
+            </div>
+            <button onclick="selectSubscriptionPlan('listener_galaxy')" id="plan-btn-listener_galaxy" class="btn-press w-full py-1.5 rounded-lg bg-white text-obsidian text-[11px] font-extrabold">Activate ($8/mo)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ARTIST & BAND SUBSCRIPTIONS -->
+      <div class="space-y-2">
+        <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300 px-0.5">🎤 Artist &amp; Band Subscriptions</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="glass animate-card rounded-2xl p-3.5 border border-amber-400/35 flex flex-col justify-between space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-amber-300">☀️ 1. Artist Solar</span>
+                <span class="text-xs font-black text-white">$6 / mo</span>
+              </div>
+              <p class="text-[11px] text-zinc-300 mt-1.5">VIP Vault uploads, 0% Whish commission &amp; the <span class="text-amber-300 font-semibold">Solar</span> artist banner &amp; frame.</p>
+            </div>
+            <button onclick="selectSubscriptionPlan('artist_solar')" id="plan-btn-artist_solar" class="btn-press w-full py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-rose-600 text-white text-[11px] font-extrabold">Activate ($6/mo)</button>
+          </div>
+
+          <div class="glass animate-card rounded-2xl p-3.5 border border-purple-400/40 flex flex-col justify-between space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-fuchsia-300">🔮 2. Artist Nebula</span>
+                <span class="text-xs font-black text-white">$9 / mo</span>
+              </div>
+              <p class="text-[11px] text-zinc-300 mt-1.5">Priority catalog boost, Band roster tools &amp; the <span class="text-fuchsia-300 font-semibold">Nebula</span> artist banner &amp; frame.</p>
+            </div>
+            <button onclick="selectSubscriptionPlan('artist_nebula')" id="plan-btn-artist_nebula" class="btn-press w-full py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white text-[11px] font-extrabold">Activate ($9/mo)</button>
+          </div>
+
+          <div class="galaxy-banner-anim animate-card rounded-2xl p-3.5 border border-emerald-300/50 shadow-lg shadow-emerald-900/30 flex flex-col justify-between space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-white">🌌 3. Artist Galaxy</span>
+                <span class="text-xs font-black text-amber-200">$14 / mo</span>
+              </div>
+              <p class="text-[11px] text-indigo-100 mt-1.5">Top Cosmic Spotlight, animated <span class="text-emerald-200 font-semibold">Galaxy</span> banner, Galaxy Cosmos frame &amp; Elite badge.</p>
+            </div>
+            <button onclick="selectSubscriptionPlan('artist_galaxy')" id="plan-btn-artist_galaxy" class="btn-press w-full py-1.5 rounded-lg bg-gradient-to-r from-emerald-400 to-indigo-300 text-obsidian text-[11px] font-extrabold">Activate ($14/mo)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 48-Hour Mistaken Whish Transfer Refund -->
+      <div class="glass rounded-2xl p-3.5 border border-rose-400/25 space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-extrabold text-rose-200">48-Hour Mistaken Whish Transfer Refund</h4>
+          <span class="text-[10px] text-rose-300 font-semibold">48h Window</span>
+        </div>
+        <p class="text-[11px] text-zinc-300">Sent a Whish transfer or subscribed by mistake within the last 48 hours? Submit your details and reason for Royal Owner review.</p>
+        <form onsubmit="submitRefundRequest(event)" class="space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="ref-phone" type="text" required placeholder="Your Whish Phone" class="px-3 py-1.5 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+            <input id="ref-amount" type="text" required placeholder="Amount, Plan & Tx ID" class="px-3 py-1.5 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="ref-reason" type="text" required placeholder="Reason for refund (e.g., Subscribed to Galaxy by mistake)..." class="flex-1 px-3 py-1.5 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+            <button type="submit" class="btn-press py-1.5 px-4 rounded-xl bg-rose-500/85 hover:bg-rose-500 text-white text-xs font-bold shrink-0">Request Refund</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 5: INBOX & DELIVERY HISTORY -->
+    <section id="view-inbox" class="hidden space-y-3">
+      <div class="glass aurora-border animate-card rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-300">Whish Service Orders</span>
+          <h2 class="text-base sm:text-lg font-black text-white">📥 Artist Order Inbox &amp; Deliveries</h2>
+          <p class="text-[11px] text-zinc-300">Manage incoming paid songwriting requests, upload finished masters, or view delivered orders.</p>
+        </div>
+        <span id="main-inbox-summary" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/35 text-[11px] font-bold text-amber-200 self-start sm:self-center">0 Active Orders</span>
+      </div>
+
+      <div class="glass rounded-2xl p-3.5 border border-amber-400/25 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-amber-300">⏳ Pending Orders (Paid Upfront via Whish)</h3>
+          <span id="main-inbox-pending-count" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 font-bold">0 Pending</span>
+        </div>
+        <div id="main-inbox-pending-list" class="space-y-2"></div>
+      </div>
+
+      <div class="glass rounded-2xl p-3.5 border border-emerald-400/25 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-emerald-300">📦 Completed Deliveries &amp; Transaction History</h3>
+          <span id="main-inbox-completed-count" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 font-bold">0 Completed</span>
+        </div>
+        <div id="main-inbox-completed-list" class="space-y-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- STICKY AUDIO PLAYER -->
+  <div id="audio-bar" class="hidden shrink-0 z-30 max-w-4xl w-[calc(100%-1.5rem)] mx-auto mb-2.5 glass aurora-border modal-panel rounded-xl px-3.5 py-2 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div id="player-eq" class="eq-bars eq-playing shrink-0">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="min-w-0">
+        <p id="player-title" class="text-xs font-bold text-white truncate">Track Title</p>
+        <p id="player-artist" class="text-[11px] text-indigo-300 truncate">Artist</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <span id="player-time" class="text-[11px] font-mono text-zinc-400">0:00</span>
+      <button id="player-toggle-btn" onclick="togglePlay()" class="btn-press w-9 h-9 rounded-full bg-indigo-500 text-white font-bold text-xs flex items-center justify-center shadow-lg shadow-indigo-500/30">❚❚</button>
+    </div>
+  </div>
+
+  <!-- MODAL: PROFILE & AVATAR STUDIO -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
+    <div class="glass aurora-border modal-panel rounded-3xl w-full max-w-md overflow-hidden relative my-auto">
+      <div id="modal-banner-preview" class="h-24 w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-500 relative transition-all duration-300">
+        <button onclick="closeModal('profile-modal')" class="btn-press absolute top-3 right-3 w-7 h-7 rounded-full bg-black/50 text-white hover:bg-black/75 text-xs font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="px-5 pb-5 space-y-3 -mt-8 relative">
+        <div class="flex items-end justify-between gap-3">
+          <div class="flex items-end gap-3">
+            <div id="modal-avatar-preview" class="w-16 h-16 rounded-full bg-indigo-600 border-2 border-[#07070c] flex items-center justify-center text-xl font-black overflow-hidden shrink-0">G</div>
+            <div class="pb-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 id="modal-prof-name" class="text-base font-black text-white leading-tight">Guest Listener</h3>
+                <span id="modal-prof-custom-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-200 font-bold">🎧 Listener</span>
+              </div>
+              <span id="modal-prof-badge" class="inline-block mt-0.5 text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-zinc-300">Free Plan</span>
+            </div>
+          </div>
+          <button type="button" onclick="closeModal('profile-modal'); switchTab('subscriptions');" class="btn-press px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/35 text-[10px] font-bold text-indigo-200">
+            Manage Plan
+          </button>
+        </div>
+
+        <form onsubmit="saveProfile(event)" class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-zinc-300 mb-1">Stage / Display Name</label>
+              <input id="edit-name" type="text" required class="w-full px-3 py-1.5 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-zinc-300 mb-1">Favorite Genre</label>
+              <input id="edit-genre" type="text" placeholder="e.g., Indie Pop" class="w-full px-3 py-1.5 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-semibold text-zinc-300 mb-1">Bio</label>
+            <textarea id="edit-bio" rows="2" class="w-full px-3 py-1.5 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-semibold text-zinc-300 mb-1">Profile Banner (Free &amp; Tier-Locked)</label>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" onclick="selectBannerTheme('aurora')" data-banner="aurora" class="banner-swatch h-7 rounded-lg bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-500 ring-2 ring-white text-[9px] font-bold text-white">Aurora</button>
+              <button type="button" onclick="selectBannerTheme('abyss')" data-banner="abyss" class="banner-swatch h-7 rounded-lg bg-gradient-to-r from-cyan-500 via-blue-700 to-slate-900 opacity-75 text-[9px] font-bold text-white">Abyss</button>
+              <button type="button" id="solar-banner-btn" onclick="selectBannerTheme('solar')" data-banner="solar" class="banner-swatch h-7 rounded-lg bg-gradient-to-r from-amber-500 via-rose-600 to-purple-800 opacity-75 text-[9px] font-bold text-white">🔒 Solar</button>
+              <button type="button" id="nebula-banner-btn" onclick="selectBannerTheme('nebula')" data-banner="nebula" class="banner-swatch h-7 rounded-lg bg-gradient-to-r from-fuchsia-600 via-purple-700 to-indigo-900 opacity-75 text-[9px] font-bold text-white">🔒 Nebula</button>
+              <button type="button" id="galaxy-banner-btn" onclick="selectBannerTheme('galaxy')" data-banner="galaxy" class="banner-swatch h-7 rounded-lg galaxy-banner-anim opacity-75 text-[9px] font-extrabold text-emerald-200 border border-purple-300/40">🔒 Galaxy</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-zinc-300 mb-1">Avatar Frame</label>
+              <select id="edit-frame" onchange="previewProfileEdits()" class="w-full px-2.5 py-1.5 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white">
+                <option value="none">None (Free)</option>
+                <option value="aurora">Aurora Emerald (Free)</option>
+                <option value="celestial">Celestial Cyan (Free)</option>
+                <option value="solar" id="solar-frame-opt" disabled>🔒 Solar Flare (Solar Plan)</option>
+                <option value="nebula" id="nebula-frame-opt" disabled>🔒 Nebula Violet (Nebula Plan)</option>
+                <option value="galaxy" id="galaxy-frame-opt" disabled>🔒 Galaxy Cosmos (Galaxy Plan)</option>
+                <option value="royal" id="royal-frame-opt" disabled>👑 Royal Owner (Locked)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-zinc-300 mb-1">Profile Badge</label>
+              <select id="edit-badge" onchange="previewProfileEdits()" class="w-full px-2.5 py-1.5 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white">
+                <option value="🎧 Listener">🎧 Listener</option>
+                <option value="✍️ Songwriter">✍️ Songwriter</option>
+                <option value="🎤 Vocalist">🎤 Vocalist</option>
+                <option value="🎸 Guitarist">🎸 Guitarist</option>
+                <option value="🎹 Producer">🎹 Producer</option>
+                <option value="☀️ Solar Member" id="solar-badge-opt" disabled>🔒 Solar Member (Solar Plan)</option>
+                <option value="🔮 Nebula Patron" id="nebula-badge-opt" disabled>🔒 Nebula Patron (Nebula Plan)</option>
+                <option value="🌌 Galaxy Elite" id="galaxy-badge-opt" disabled>🔒 Galaxy Elite (Galaxy Plan)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-semibold text-zinc-300 mb-1">Choose Cosmic Avatar or Upload Photo</label>
+            <div class="grid grid-cols-6 gap-1.5 mb-2">
+              <button type="button" onclick="selectPresetAvatar('')" class="h-8 rounded-xl bg-indigo-600/40 border border-white/15 text-xs font-extrabold text-white flex items-center justify-center">A</button>
+              <button type="button" onclick="selectPresetAvatar('preset:headphones')" class="h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 border border-white/15 flex items-center justify-center text-white">🎧</button>
+              <button type="button" onclick="selectPresetAvatar('preset:mic')" class="h-8 rounded-xl bg-gradient-to-br from-fuchsia-600 to-purple-700 border border-white/15 flex items-center justify-center text-white">🎤</button>
+              <button type="button" onclick="selectPresetAvatar('preset:guitar')" class="h-8 rounded-xl bg-gradient-to-br from-amber-500 to-rose-600 border border-white/15 flex items-center justify-center text-white">🎸</button>
+              <button type="button" onclick="selectPresetAvatar('preset:synth')" class="h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 border border-white/15 flex items-center justify-center text-white">🎹</button>
+              <button type="button" onclick="selectPresetAvatar('preset:galaxy')" class="h-8 rounded-xl bg-gradient-to-br from-indigo-900 via-purple-600 to-emerald-500 border border-white/15 flex items-center justify-center text-white">🌌</button>
+            </div>
+            <input type="file" accept="image/*" onchange="handleAvatarUpload(event)" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:text-[11px] file:font-semibold" />
+          </div>
+
+          <button type="submit" class="btn-press w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white">Save Profile Customization</button>
+        </form>
+
+        <div class="pt-2 border-t border-white/10 flex items-center justify-between">
+          <span id="profile-auth-status" class="text-[11px] text-zinc-400 truncate max-w-[190px]">Not signed in</span>
+          <button id="profile-auth-action-btn" type="button" onclick="closeModal('profile-modal'); openModal('auth-modal');" class="text-[11px] font-bold text-indigo-300 hover:underline">Sign In / Switch Account →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: UNIFIED ACCOUNT SIGN IN -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass aurora-border modal-panel rounded-3xl w-full max-w-sm p-5 space-y-3 relative">
+      <button onclick="closeModal('auth-modal')" class="btn-press absolute top-4 right-4 text-zinc-400 hover:text-white text-sm font-bold">✕</button>
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Melodixia Account</span>
+        <h3 id="auth-modal-heading" class="text-base font-black text-white">Log In / Create Account</h3>
+        <p id="auth-modal-sub" class="text-[11px] text-zinc-400 mt-0.5">Sign in with your email and password or select a previously signed-in account below.</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-obsidian/80 border border-white/10">
+        <button type="button" id="auth-mode-login" onclick="setAuthMode('login')" class="btn-press py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold">Log In</button>
+        <button type="button" id="auth-mode-register" onclick="setAuthMode('register')" class="btn-press py-1 rounded-lg text-zinc-400 hover:text-white text-[11px] font-bold">Create Account</button>
+      </div>
+
+      <div id="saved-accounts-section" class="hidden space-y-1.5">
+        <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300">Previously Signed-In Accounts</span>
+        <div id="saved-accounts-list" class="space-y-1.5 max-h-28 overflow-y-auto"></div>
+      </div>
+
+      <form id="auth-main-form" onsubmit="handleUnifiedSignIn(event)" class="space-y-2.5">
+        <input id="auth-name-input" type="text" placeholder="Display / Stage Name" class="hidden w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        <input id="auth-email-input" type="email" required placeholder="Email Address" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        <input id="auth-pass-input" type="password" required placeholder="Password" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        <input id="auth-recovery-input" type="text" placeholder="Security Recovery PIN or Secret Word" class="hidden w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-emerald-400/25 text-xs text-white" />
+        <button id="auth-submit-btn" type="submit" class="btn-press w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold">Log In</button>
+      </form>
+
+      <div id="auth-signedin-panel" class="hidden pt-2 border-t border-white/10 flex items-center justify-between text-[11px]">
+        <span id="auth-current-email" class="text-zinc-300 font-semibold truncate max-w-[190px]"></span>
+        <button type="button" onclick="signOutAccount()" class="text-rose-300 font-bold hover:underline">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: UPLOAD MP3 / WAV TRACK -->
+  <div id="upload-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass aurora-border modal-panel rounded-3xl w-full max-w-md p-5 space-y-3 relative">
+      <button onclick="closeModal('upload-modal')" class="btn-press absolute top-4 right-4 text-zinc-400 hover:text-white text-sm font-bold">✕</button>
+      <h3 class="text-base font-black text-white">Upload MP3 or WAV Track</h3>
+      <form onsubmit="submitTrackUpload(event)" class="space-y-3">
+        <input id="up-title" type="text" required placeholder="Song Title" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        <input id="up-artist" type="text" required placeholder="Artist / Band Name" value="Chris Hebbo" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="up-genre" type="text" placeholder="Genre (e.g., Indie Pop)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+          <select id="up-tier" class="w-full px-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white">
+            <option value="free">Public Release</option>
+            <option value="vip">Melodixia+ VIP Vault</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] text-zinc-300 mb-1">Audio File (.mp3 or .wav)</label>
+          <input id="up-file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-500 file:text-obsidian file:font-bold" />
+        </div>
+        <button type="submit" class="btn-press w-full py-2.5 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Publish Track</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE A BAND -->
+  <div id="create-band-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass aurora-border modal-panel rounded-3xl w-full max-w-md p-5 space-y-3 relative">
+      <button onclick="closeModal('create-band-modal')" class="btn-press absolute top-4 right-4 text-zinc-400 hover:text-white text-sm font-bold">✕</button>
+      <h3 class="text-base font-black text-white">Create a New Band</h3>
+      <form onsubmit="submitCreateBand(event)" class="space-y-2.5">
+        <input id="band-name-input" type="text" required placeholder="Band Name" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="band-genre-input" type="text" required placeholder="Genres (e.g., Alt Rock)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+          <input id="band-whish-input" type="text" required placeholder="Band Whish Number" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        </div>
+        <input id="band-roles-input" type="text" required placeholder="Open Roles (e.g., Drummer, Lead Vocalist)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        <button type="submit" class="btn-press w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold">Launch Band</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: JOIN AN EXISTING BAND -->
+  <div id="join-band-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass aurora-border modal-panel rounded-3xl w-full max-w-md p-5 space-y-3 relative">
+      <button onclick="closeModal('join-band-modal')" class="btn-press absolute top-4 right-4 text-zinc-400 hover:text-white text-sm font-bold">✕</button>
+      <h3 id="join-band-heading" class="text-base font-black text-white">Join Band</h3>
+      <p id="join-band-sub" class="text-[11px] text-zinc-400"></p>
+      <form onsubmit="submitJoinBand(event)" class="space-y-2.5">
+        <input id="join-band-member-name" type="text" required placeholder="Your Musician / Artist Name" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        <input id="join-band-role-input" type="text" required placeholder="Instrument or Vocal Role (e.g., Guitarist)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        <button type="submit" class="btn-press w-full py-2.5 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Join Band Roster</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BOOK SONGWRITING SERVICE VIA WHISH -->
+  <div id="book-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass aurora-border modal-panel rounded-3xl w-full max-w-md p-5 space-y-3 relative">
+      <button onclick="closeModal('book-modal')" class="btn-press absolute top-4 right-4 text-zinc-400 hover:text-white text-sm font-bold">✕</button>
+      <h3 id="book-heading" class="text-base font-black text-white">Book Songwriting Service</h3>
+      <p id="book-sub" class="text-xs text-emerald-300"></p>
+      <form onsubmit="submitWhishBooking(event)" class="space-y-3">
+        <input id="book-client-name" type="text" required placeholder="Your Name" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        <input id="book-whish-tx" type="text" required placeholder="Whish Transfer Reference / Phone" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        <textarea id="book-brief" rows="2" required placeholder="Describe your song idea, mood, or deadline..." class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white"></textarea>
+        <button type="submit" class="btn-press w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Confirm Whish Order</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VIP TRACK GATE -->
+  <div id="vip-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="glass aurora-border modal-panel rounded-3xl w-full max-w-sm p-5 space-y-3 relative text-center">
+      <button onclick="closeModal('vip-modal')" class="btn-press absolute top-4 right-4 text-zinc-400 hover:text-white text-sm font-bold">✕</button>
+      <h3 class="text-base font-black text-white">🔒 VIP Vault Track</h3>
+      <p class="text-xs text-zinc-300">Unlock VIP tracks with a <span class="text-amber-300 font-bold">Solar</span>, <span class="text-fuchsia-300 font-bold">Nebula</span>, or <span class="text-emerald-300 font-bold">Galaxy</span> subscription.</p>
+      <button onclick="closeModal('vip-modal'); switchTab('subscriptions');" class="btn-press w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">View Subscriptions →</button>
+    </div>
+  </div>
+
+  <!-- MODAL: FREE ARTIST APPLICATION -->
+  <div id="apply-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
+    <div class="glass aurora-border modal-panel rounded-3xl w-full max-w-md p-5 space-y-3 relative my-auto">
+      <button onclick="closeModal('apply-modal')" class="btn-press absolute top-4 right-4 text-zinc-400 hover:text-white text-sm font-bold">✕</button>
+      <h3 class="text-base font-black text-white">Apply to Become a Melodixia Artist ($0)</h3>
+      <form onsubmit="submitArtistApply(event)" class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="app-name" type="text" required placeholder="Stage / Artist Name" class="w-full px-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+          <input id="app-email" type="email" required placeholder="Contact Email" class="w-full px-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="app-genre" type="text" required placeholder="Genres (e.g., Indie Pop, R&B)" class="w-full px-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+          <input id="app-whish" type="text" required placeholder="Whish Number (Payouts)" class="w-full px-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="app-service" type="text" required placeholder="Main Service (e.g., Custom Song)" class="col-span-2 w-full px-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+          <input id="app-price" type="text" required placeholder="Price ($25)" class="w-full px-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        </div>
+        <textarea id="app-bio" rows="2" required placeholder="Tell the Owner about your musical background..." class="w-full px-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white"></textarea>
+        <button type="submit" class="btn-press w-full py-2.5 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Submit Application to Owner</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SUBSCRIPTION PAYMENT & OWNER APPROVAL REQUEST -->
+  <div id="sub-pay-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass aurora-border modal-panel rounded-3xl w-full max-w-md p-5 space-y-3 relative">
+      <button onclick="closeModal('sub-pay-modal')" class="btn-press absolute top-4 right-4 text-zinc-400 hover:text-white text-sm font-bold">✕</button>
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Payment Required Before Activation</span>
+        <h3 id="sub-pay-title" class="text-base font-black text-white">Activate Subscription</h3>
+        <div class="mt-1.5 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 flex items-center justify-between gap-2">
+          <div class="text-[11px] text-zinc-200 leading-snug">
+            Pay via <span class="text-emerald-300 font-bold">Whish Money</span> to Owner Number:
+            <span id="sub-pay-owner-whish" class="text-white font-black tracking-wide select-all ml-1">70 669 606</span>
+          </div>
+          <button type="button" onclick="copyOwnerWhishNumber()" class="btn-press shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500 text-obsidian text-[10px] font-extrabold">
+            Copy
+          </button>
+        </div>
+        <p class="text-[11px] text-zinc-400 mt-1.5">
+          Send the exact amount on Whish to the number above, then submit your sender details below. Your plan activates once the Owner confirms payment.
+        </p>
+      </div>
+      <form onsubmit="submitSubscriptionPaymentRequest(event)" class="space-y-2.5">
+        <input type="hidden" id="sub-pay-plan-key" />
+        <input id="sub-pay-user-name" type="text" required placeholder="Your Account Name / Stage Name" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        <input id="sub-pay-user-email" type="email" required placeholder="Your Account Email" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white" />
+        <input id="sub-pay-whish-tx" type="text" required placeholder="Whish Sender Phone / Transaction Reference" class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-emerald-400/30 text-xs text-white" />
+        <button type="submit" class="btn-press w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-indigo-500 text-obsidian text-xs font-extrabold">
+          Submit Payment for Owner Approval
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: OWNER ADMIN CONTROL CENTER -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
+    <div class="glass aurora-border modal-panel rounded-3xl w-full max-w-2xl p-5 space-y-4 relative my-auto max-h-[90dvh] overflow-y-auto">
+      <button onclick="closeModal('admin-modal')" class="btn-press absolute top-4 right-4 text-zinc-400 hover:text-white text-sm font-bold">✕</button>
+      <div>
+        <h3 class="text-base font-black text-amber-300">👑 Royal Owner Control Center</h3>
+        <p class="text-[11px] text-zinc-400">Confirm subscription payments, review artist applications, and manage users.</p>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-obsidian/70 border border-amber-400/35 space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h4 class="text-xs font-extrabold text-amber-300">💳 Subscription Payment &amp; Activation Queue</h4>
+          <span id="admin-sub-req-count" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 font-bold">0 Pending</span>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <input id="admin-whish-number-input" type="text" placeholder="Owner Whish Number (e.g. 70 669 606)" class="flex-1 px-3 py-1.5 rounded-xl bg-nebula border border-white/10 text-xs text-white" />
+          <button type="button" onclick="saveOwnerWhishNumber()" class="btn-press px-3 py-1.5 rounded-xl bg-emerald-500 text-obsidian text-[11px] font-extrabold shrink-0">Save Whish #</button>
+        </div>
+        <div id="admin-sub-requests" class="space-y-2 text-xs text-zinc-300"></div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-obsidian/70 border border-emerald-400/25 space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-extrabold text-emerald-300">🎤 Artist Application Review Queue</h4>
+          <span id="admin-app-count" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 font-bold">0 Pending</span>
+        </div>
+        <div id="admin-artist-apps" class="space-y-2 text-xs text-zinc-300"></div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-obsidian/70 border border-white/10 space-y-1.5">
+        <h5 class="text-[11px] font-bold text-zinc-300">📋 Owner Action Log</h5>
+        <div id="admin-mod-log" class="space-y-1.5 text-[11px] text-zinc-300"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass border border-indigo-400/40 text-xs font-semibold text-white shadow-xl modal-panel"></div>
+
+  <script>
+    const OWNER_EMAIL = 'chrishebboofficial@gmail.com';
+    const OWNER_PASS = 'Chrisso12737';
+
+    const BANNER_GRADIENTS = {
+      aurora: 'bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-500',
+      abyss: 'bg-gradient-to-r from-cyan-500 via-blue-700 to-slate-900',
+      solar: 'bg-gradient-to-r from-amber-500 via-rose-600 to-purple-800',
+      nebula: 'bg-gradient-to-r from-fuchsia-600 via-purple-700 to-indigo-900',
+      galaxy: 'galaxy-banner-anim'
+    };
+
+    const PRESET_AVATARS = {
+      'preset:headphones': { bg: 'from-indigo-600 to-cyan-500', emoji: '🎧' },
+      'preset:mic': { bg: 'from-fuchsia-600 to-purple-700', emoji: '🎤' },
+      'preset:guitar': { bg: 'from-amber-500 to-rose-600', emoji: '🎸' },
+      'preset:synth': { bg: 'from-emerald-500 to-teal-700', emoji: '🎹' },
+      'preset:galaxy': { bg: 'from-indigo-900 via-purple-600 to-emerald-500', emoji: '🌌' }
+    };
+
+    const PLAN_LABELS = {
+      free: 'Listener Free ($0)',
+      artist_free: 'Artist Free ($0)',
+      listener_solar: 'Listener Solar ($3/mo)',
+      listener_nebula: 'Listener Nebula ($5/mo)',
+      listener_galaxy: 'Listener Galaxy ($8/mo)',
+      artist_solar: 'Artist Solar ($6/mo)',
+      artist_nebula: 'Artist Nebula ($9/mo)',
+      artist_galaxy: 'Artist Galaxy ($14/mo)'
+    };
+
+    const DEFAULT_STATE = {
+      activeTab: 'discover',
+      ownerWhishNumber: '70 669 606',
+      currentUser: {
+        name: 'Guest Listener',
+        email: '',
+        genre: 'Indie & Cosmic',
+        bio: 'Exploring independent songs & cosmic soundscapes.',
+        avatar: '',
+        banner: 'aurora',
+        frame: 'none',
+        badge: '🎧 Listener',
+        plan: 'free',
+        isOwner: false,
+        hasArtistForm: false,
+        isApprovedArtist: false
+      },
+      registeredUsers: [],
+      savedAccounts: [],
+      approvedArtistEmails: [],
+      approvedArtistNames: [],
+      tracks: [],
+      bands: [],
+      artists: [],
+      artistApplications: [],
+      subscriptionRequests: [],
+      modLog: [],
+      bookings: [],
+      refundRequests: []
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('melodixia_state_v2');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            currentUser: { ...DEFAULT_STATE.currentUser, ...(parsed.currentUser || {}) },
+            registeredUsers: parsed.registeredUsers || [],
+            savedAccounts: parsed.savedAccounts || [],
+            approvedArtistEmails: parsed.approvedArtistEmails || [],
+            approvedArtistNames: parsed.approvedArtistNames || [],
+            tracks: parsed.tracks || [],
+            bands: parsed.bands || [],
+            artists: parsed.artists || [],
+            artistApplications: parsed.artistApplications || [],
+            subscriptionRequests: parsed.subscriptionRequests || [],
+            modLog: parsed.modLog || [],
+            bookings: parsed.bookings || [],
+            refundRequests: parsed.refundRequests || []
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('melodixia_state_v2', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let audioEl = new Audio();
+    let playingTrackId = null;
+    let activeBookingContext = null;
+    let activeJoinBandId = null;
+    let pendingArtistPlanAfterForm = null;
+    let authMode = 'login';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function hasPendingArtistApplication() {
+      const uName = (state.currentUser.name || '').trim().toLowerCase();
+      const uEmail = (state.currentUser.email || '').trim().toLowerCase();
+      return state.artistApplications.some(a =>
+        a.status === 'pending' &&
+        ((uName && a.name.toLowerCase() === uName) || (uEmail && (a.email || '').toLowerCase() === uEmail))
+      );
+    }
+
+    function isVerifiedArtistOrOwner() {
+      if (state.currentUser.isOwner || state.currentUser.isApprovedArtist) return true;
+      const uName = (state.currentUser.name || '').trim().toLowerCase();
+      const uEmail = (state.currentUser.email || '').trim().toLowerCase();
+      if (uEmail && state.approvedArtistEmails.includes(uEmail)) return true;
+      if (uName && state.approvedArtistNames.includes(uName)) return true;
+      return state.artists.some(a =>
+        (uName && a.name.toLowerCase() === uName) || (uEmail && (a.email || '').toLowerCase() === uEmail)
+      );
+    }
+
+    function getTierRank() {
+      if (state.currentUser.isOwner) return 3;
+      const p = state.currentUser.plan || 'free';
+      if (p.endsWith('_galaxy')) return 3;
+      if (p.endsWith('_nebula')) return 2;
+      if (p.endsWith('_solar')) return 1;
+      return 0;
+    }
+
+    function hasPaidVipAccess() {
+      return getTierRank() >= 1;
+    }
+
+    function getAvatarInnerHtml(avatarStr, nameStr) {
+      if (avatarStr && avatarStr.startsWith('data:image')) {
+        return `<img src="${avatarStr}" class="w-full h-full object-cover" />`;
+      }
+      if (avatarStr && PRESET_AVATARS[avatarStr]) {
+        const p = PRESET_AVATARS[avatarStr];
+        return `<div class="w-full h-full bg-gradient-to-br ${p.bg} flex items-center justify-center text-xs">${p.emoji}</div>`;
+      }
+      return (nameStr || 'G')[0].toUpperCase();
+    }
+
+    function renderAvatarContent(el, avatarStr, nameStr) {
+      if (!el) return;
+      if (avatarStr && (avatarStr.startsWith('data:image') || PRESET_AVATARS[avatarStr])) {
+        el.innerHTML = getAvatarInnerHtml(avatarStr, nameStr);
+      } else {
+        el.textContent = (nameStr || 'G')[0].toUpperCase();
+      }
+    }
+
+    function applyFrameClass(el, frame) {
+      if (!el) return;
+      el.classList.remove('frame-royal', 'frame-aurora', 'frame-nebula', 'frame-celestial', 'frame-solar', 'frame-galaxy');
+      if (frame && frame !== 'none') el.classList.add(`frame-${frame}`);
+    }
+
+    function openModal(id) {
+      if (id === 'upload-modal' && !isVerifiedArtistOrOwner()) {
+        if (hasPendingArtistApplication()) {
+          return showToast('⏳ Your artist application is awaiting Royal Owner approval.');
+        }
+        showToast('🎤 Only Royal Owner-approved Melodixia Artists can upload tracks. Apply first!');
+        return openModal('apply-modal');
+      }
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+      if (id === 'admin-modal') renderAdminLists();
+      if (id === 'sub-pay-modal') {
+        const whishEl = document.getElementById('sub-pay-owner-whish');
+        if (whishEl) whishEl.textContent = state.ownerWhishNumber || '70 669 606';
+      }
+      if (id === 'auth-modal') {
+        setAuthMode(authMode);
+        renderSavedAccountsList();
+        const signedInPanel = document.getElementById('auth-signedin-panel');
+        if (state.currentUser.email) {
+          signedInPanel.classList.remove('hidden');
+          document.getElementById('auth-current-email').textContent = `Signed in: ${state.currentUser.email}`;
+        } else {
+          signedInPanel.classList.add('hidden');
+        }
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function openProfileModal() {
+      const u = state.currentUser;
+      document.getElementById('edit-name').value = u.name || '';
+      document.getElementById('edit-genre').value = u.genre || '';
+      document.getElementById('edit-bio').value = u.bio || '';
+      document.getElementById('edit-frame').value = u.frame || 'none';
+      document.getElementById('edit-badge').value = u.badge || '🎧 Listener';
+      previewProfileEdits();
+      openModal('profile-modal');
+    }
+
+    function selectBannerTheme(theme) {
+      const rank = getTierRank();
+      if (theme === 'solar' && rank < 1) return showToast('🔒 Unlock Solar plan to equip Solar banner.');
+      if (theme === 'nebula' && rank < 2) return showToast('🔒 Unlock Nebula plan to equip Nebula banner.');
+      if (theme === 'galaxy' && rank < 3) return showToast('🔒 Unlock Galaxy plan to equip Galaxy banner.');
+      state.currentUser.banner = theme;
+      previewProfileEdits();
+    }
+
+    function selectPresetAvatar(val) {
+      state.currentUser.avatar = val;
+      previewProfileEdits();
+    }
+
+    function handleAvatarUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.currentUser.avatar = reader.result;
+        previewProfileEdits();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewProfileEdits() {
+      const u = state.currentUser;
+      const nameVal = document.getElementById('edit-name').value || u.name;
+      const frameVal = document.getElementById('edit-frame').value;
+      const badgeVal = document.getElementById('edit-badge').value;
+      document.getElementById('modal-prof-name').textContent = nameVal;
+      document.getElementById('modal-prof-custom-badge').textContent = u.isOwner ? '👑 Founder' : badgeVal;
+      document.getElementById('modal-banner-preview').className = `h-24 w-full relative transition-all duration-300 ${BANNER_GRADIENTS[u.banner] || BANNER_GRADIENTS.aurora}`;
+      const av = document.getElementById('modal-avatar-preview');
+      renderAvatarContent(av, u.avatar, nameVal);
+      applyFrameClass(av, frameVal);
+      document.querySelectorAll('.banner-swatch').forEach(btn => {
+        btn.classList.toggle('ring-2', btn.dataset.banner === u.banner);
+        btn.classList.toggle('ring-white', btn.dataset.banner === u.banner);
+      });
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      state.currentUser.name = document.getElementById('edit-name').value.trim() || 'Guest Listener';
+      state.currentUser.genre = document.getElementById('edit-genre').value.trim();
+      state.currentUser.bio = document.getElementById('edit-bio').value.trim();
+      state.currentUser.frame = document.getElementById('edit-frame').value;
+      state.currentUser.badge = document.getElementById('edit-badge').value;
+      if (state.currentUser.email) upsertSavedAccount(state.currentUser);
+      saveState();
+      syncProfileUI();
+      closeModal('profile-modal');
+      showToast('Profile saved!');
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const loginTab = document.getElementById('auth-mode-login');
+      const regTab = document.getElementById('auth-mode-register');
+      const nameInput = document.getElementById('auth-name-input');
+      const recInput = document.getElementById('auth-recovery-input');
+      const submitBtn = document.getElementById('auth-submit-btn');
+
+      if (mode === 'register') {
+        loginTab.className = 'btn-press py-1 rounded-lg text-zinc-400 hover:text-white text-[11px] font-bold';
+        regTab.className = 'btn-press py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold';
+        nameInput.classList.remove('hidden');
+        nameInput.required = true;
+        recInput.classList.remove('hidden');
+        submitBtn.textContent = 'Create Account & Sign In';
+      } else {
+        loginTab.className = 'btn-press py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold';
+        regTab.className = 'btn-press py-1 rounded-lg text-zinc-400 hover:text-white text-[11px] font-bold';
+        nameInput.classList.add('hidden');
+        nameInput.required = false;
+        recInput.classList.add('hidden');
+        submitBtn.textContent = 'Log In';
+      }
+    }
+
+    function upsertSavedAccount(userObj) {
+      if (!userObj || !userObj.email) return;
+      const entry = {
+        name: userObj.name,
+        email: userObj.email,
+        password: userObj.password || '',
+        recoveryPin: userObj.recoveryPin || '',
+        genre: userObj.genre || 'Indie & Cosmic',
+        bio: userObj.bio || '',
+        avatar: userObj.avatar || '',
+        banner: userObj.banner || 'aurora',
+        frame: userObj.frame || 'none',
+        badge: userObj.badge || '🎧 Listener',
+        plan: userObj.plan || 'free',
+        isOwner: !!userObj.isOwner,
+        hasArtistForm: !!userObj.hasArtistForm,
+        isApprovedArtist: !!userObj.isApprovedArtist
+      };
+      const rIdx = state.registeredUsers.findIndex(a => a.email.toLowerCase() === entry.email.toLowerCase());
+      if (rIdx >= 0) state.registeredUsers[rIdx] = { ...state.registeredUsers[rIdx], ...entry, password: entry.password || state.registeredUsers[rIdx].password };
+      else state.registeredUsers.unshift(entry);
+
+      const sIdx = state.savedAccounts.findIndex(a => a.email.toLowerCase() === entry.email.toLowerCase());
+      if (sIdx >= 0) state.savedAccounts[sIdx] = { ...state.savedAccounts[sIdx], ...entry, password: entry.password || state.savedAccounts[sIdx].password };
+      else state.savedAccounts.unshift(entry);
+    }
+
+    function renderSavedAccountsList() {
+      const section = document.getElementById('saved-accounts-section');
+      const list = document.getElementById('saved-accounts-list');
+      if (!state.savedAccounts.length) {
+        section.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      section.classList.remove('hidden');
+      list.innerHTML = state.savedAccounts.map((acc, idx) => `
+        <button type="button" onclick="quickLoginAccount(${idx})" class="w-full flex items-center justify-between gap-2 p-2 rounded-xl bg-obsidian/80 border border-white/10 text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded-full ${acc.isOwner ? 'bg-amber-500 text-obsidian' : 'bg-indigo-600 text-white'} flex items-center justify-center text-xs font-black shrink-0 overflow-hidden">
+              ${getAvatarInnerHtml(acc.avatar, acc.name)}
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${acc.name} ${acc.isOwner ? '👑' : ''}</div>
+              <div class="text-[10px] text-zinc-400 truncate">${acc.email}</div>
+            </div>
+          </div>
+          <span class="text-[10px] text-indigo-300 font-bold shrink-0">Select</span>
+        </button>
+      `).join('');
+    }
+
+    function quickLoginAccount(idx) {
+      const acc = state.savedAccounts[idx];
+      if (!acc) return;
+      setAuthMode('login');
+      document.getElementById('auth-email-input').value = acc.email;
+      const passInput = document.getElementById('auth-pass-input');
+      passInput.value = '';
+      passInput.focus();
+      showToast(`Enter password for ${acc.email}`);
+    }
+
+    function handleUnifiedSignIn(e) {
+      e.preventDefault();
+      const emailInput = document.getElementById('auth-email-input').value.trim();
+      const passInput = document.getElementById('auth-pass-input').value;
+      const nameInput = document.getElementById('auth-name-input').value.trim();
+      const recInput = document.getElementById('auth-recovery-input').value.trim();
+
+      if (emailInput.toLowerCase() === OWNER_EMAIL.toLowerCase()) {
+        if (passInput !== OWNER_PASS) return showToast('Invalid password for Owner account.');
+        state.currentUser = {
+          ...state.currentUser,
+          isOwner: true,
+          hasArtistForm: true,
+          isApprovedArtist: true,
+          email: OWNER_EMAIL,
+          name: nameInput || 'Chris Hebbo',
+          plan: 'artist_galaxy',
+          banner: 'galaxy',
+          frame: 'royal',
+          badge: '👑 Founder'
+        };
+        upsertSavedAccount({ ...state.currentUser, password: OWNER_PASS });
+        saveState();
+        syncProfileUI();
+        renderTracks();
+        renderArtists();
+        closeModal('auth-modal');
+        e.target.reset();
+        return showToast('👑 Signed in to Royal Owner account!');
+      }
+
+      if (!passInput || passInput.length < 4) return showToast('Password must be at least 4 characters.');
+
+      const existingAcc = state.registeredUsers.find(a => a.email.toLowerCase() === emailInput.toLowerCase());
+      if (authMode === 'login') {
+        if (!existingAcc) return showToast('Account not found. Switch to Create Account.');
+        if (existingAcc.password && existingAcc.password !== passInput) return showToast('Incorrect password.');
+        state.currentUser = { ...DEFAULT_STATE.currentUser, ...existingAcc, isOwner: false };
+      } else {
+        if (existingAcc) return showToast('An account with this email already exists.');
+        state.currentUser = {
+          ...DEFAULT_STATE.currentUser,
+          isOwner: false,
+          email: emailInput,
+          name: nameInput || emailInput.split('@')[0],
+          recoveryPin: recInput
+        };
+      }
+
+      upsertSavedAccount({ ...state.currentUser, password: passInput, recoveryPin: recInput || state.currentUser.recoveryPin });
+      saveState();
+      syncProfileUI();
+      renderTracks();
+      renderArtists();
+      closeModal('auth-modal');
+      e.target.reset();
+      showToast(`Signed in as ${state.currentUser.name}!`);
+    }
+
+    function signOutAccount() {
+      if (state.currentUser.email) upsertSavedAccount(state.currentUser);
+      state.currentUser = { ...DEFAULT_STATE.currentUser };
+      saveState();
+      syncProfileUI();
+      renderTracks();
+      closeModal('auth-modal');
+      showToast('Signed out.');
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['discover', 'bands', 'artists', 'subscriptions', 'inbox'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-600/30');
+          btn.classList.remove('text-zinc-400');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-600/30');
+          btn.classList.add('text-zinc-400');
+        }
+      });
+      if (tab === 'inbox') renderInboxTab();
+      saveState();
+    }
+
+    function applySubscriptionPlanDirectly(planKey) {
+      state.currentUser.plan = planKey;
+      if (planKey.endsWith('_galaxy')) {
+        state.currentUser.banner = 'galaxy';
+        if (!state.currentUser.isOwner) state.currentUser.frame = 'galaxy';
+        state.currentUser.badge = '🌌 Galaxy Elite';
+      } else if (planKey.endsWith('_nebula')) {
+        state.currentUser.banner = 'nebula';
+        if (!state.currentUser.isOwner) state.currentUser.frame = 'nebula';
+        state.currentUser.badge = '🔮 Nebula Patron';
+      } else if (planKey.endsWith('_solar')) {
+        state.currentUser.banner = 'solar';
+        if (!state.currentUser.isOwner) state.currentUser.frame = 'solar';
+        state.currentUser.badge = '☀️ Solar Member';
+      } else if (!state.currentUser.isOwner) {
+        state.currentUser.banner = 'aurora';
+        state.currentUser.frame = 'none';
+        state.currentUser.badge = planKey === 'artist_free' ? '🎤 Vocalist' : '🎧 Listener';
+      }
+      if (state.currentUser.email) upsertSavedAccount(state.currentUser);
+      saveState();
+      syncProfileUI();
+      renderTracks();
+    }
+
+    function selectSubscriptionPlan(planKey) {
+      if (state.currentUser.plan === planKey) return;
+
+      if (planKey.startsWith('artist_') && !isVerifiedArtistOrOwner()) {
+        if (hasPendingArtistApplication()) {
+          return showToast('⏳ Your artist application is awaiting Royal Owner approval.');
+        }
+        pendingArtistPlanAfterForm = planKey;
+        showToast('🎤 Submit the Artist Application first; once approved by the Owner, you can activate Artist plans.');
+        return openModal('apply-modal');
+      }
+
+      if (state.currentUser.isOwner || planKey === 'free' || planKey === 'artist_free') {
+        applySubscriptionPlanDirectly(planKey);
+        return showToast(`${state.currentUser.isOwner ? '👑 Owner activated' : 'Activated'} ${PLAN_LABELS[planKey]}.`);
+      }
+
+      const currEmail = (state.currentUser.email || '').trim().toLowerCase();
+      const currName = (state.currentUser.name || '').trim().toLowerCase();
+      const alreadyPending = state.subscriptionRequests.some(r =>
+        r.status === 'pending' &&
+        r.planKey === planKey &&
+        ((currEmail && (r.userEmail || '').toLowerCase() === currEmail) || (currName && (r.userName || '').toLowerCase() === currName))
+      );
+
+      if (alreadyPending) {
+        return showToast('⏳ Payment request already submitted — waiting for Royal Owner approval.');
+      }
+
+      document.getElementById('sub-pay-plan-key').value = planKey;
+      document.getElementById('sub-pay-title').textContent = `Activate ${PLAN_LABELS[planKey]}`;
+      document.getElementById('sub-pay-owner-whish').textContent = state.ownerWhishNumber || '70 669 606';
+      document.getElementById('sub-pay-user-name').value = state.currentUser.name !== 'Guest Listener' ? state.currentUser.name : '';
+      document.getElementById('sub-pay-user-email').value = state.currentUser.email || '';
+      openModal('sub-pay-modal');
+    }
+
+    function copyOwnerWhishNumber() {
+      const num = state.ownerWhishNumber || '70 669 606';
+      const temp = document.createElement('textarea');
+      temp.value = num;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied Whish number: ${num}`);
+      } catch (e) {
+        showToast(`Owner Whish number: ${num}`);
+      }
+      document.body.removeChild(temp);
+    }
+
+    function saveOwnerWhishNumber() {
+      const input = document.getElementById('admin-whish-number-input');
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return showToast('Enter a valid Whish number.');
+      state.ownerWhishNumber = val;
+      saveState();
+      const checkoutWhish = document.getElementById('sub-pay-owner-whish');
+      if (checkoutWhish) checkoutWhish.textContent = val;
+      showToast(`Owner Whish number updated to ${val}`);
+    }
+
+    function submitSubscriptionPaymentRequest(e) {
+      e.preventDefault();
+      const planKey = document.getElementById('sub-pay-plan-key').value;
+      const userName = document.getElementById('sub-pay-user-name').value.trim();
+      const userEmail = document.getElementById('sub-pay-user-email').value.trim();
+      const whishTx = document.getElementById('sub-pay-whish-tx').value.trim();
+
+      if (state.currentUser.name === 'Guest Listener' && userName) state.currentUser.name = userName;
+      if (!state.currentUser.email && userEmail) state.currentUser.email = userEmail;
+
+      state.subscriptionRequests.unshift({
+        id: Date.now(),
+        planKey,
+        planLabel: PLAN_LABELS[planKey] || planKey,
+        userName,
+        userEmail,
+        whishTx,
+        status: 'pending'
+      });
+
+      saveState();
+      syncProfileUI();
+      closeModal('sub-pay-modal');
+      e.target.reset();
+      showToast('💳 Payment submitted! Subscription stays pending until the Royal Owner approves it.');
+    }
+
+    function approveSubscriptionRequest(reqId) {
+      const req = state.subscriptionRequests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = 'approved';
+
+      const normEmail = (req.userEmail || '').trim().toLowerCase();
+      const normName = (req.userName || '').trim().toLowerCase();
+      const currEmail = (state.currentUser.email || '').trim().toLowerCase();
+      const currName = (state.currentUser.name || '').trim().toLowerCase();
+
+      if ((normEmail && currEmail === normEmail) || (normName && currName === normName)) {
+        applySubscriptionPlanDirectly(req.planKey);
+      }
+
+      const applyToStored = (acc) => {
+        if (!acc || acc.isOwner) return;
+        acc.plan = req.planKey;
+        if (req.planKey.endsWith('_galaxy')) {
+          acc.banner = 'galaxy'; acc.frame = 'galaxy'; acc.badge = '🌌 Galaxy Elite';
+        } else if (req.planKey.endsWith('_nebula')) {
+          acc.banner = 'nebula'; acc.frame = 'nebula'; acc.badge = '🔮 Nebula Patron';
+        } else if (req.planKey.endsWith('_solar')) {
+          acc.banner = 'solar'; acc.frame = 'solar'; acc.badge = '☀️ Solar Member';
+        } else {
+          acc.banner = 'aurora'; acc.frame = 'none';
+          acc.badge = req.planKey === 'artist_free' ? '🎤 Vocalist' : '🎧 Listener';
+        }
+      };
+
+      state.registeredUsers.forEach(acc => {
+        if ((normEmail && acc.email.toLowerCase() === normEmail) || (normName && acc.name.toLowerCase() === normName)) applyToStored(acc);
+      });
+      state.savedAccounts.forEach(acc => {
+        if ((normEmail && acc.email.toLowerCase() === normEmail) || (normName && acc.name.toLowerCase() === normName)) applyToStored(acc);
+      });
+
+      state.modLog.unshift(`💳 Confirmed Whish payment (${req.whishTx}) & activated ${req.planLabel} for ${req.userName}`);
+      saveState();
+      syncProfileUI();
+      renderAdminLists();
+      showToast(`✓ Payment confirmed & ${req.planLabel} activated for ${req.userName}!`);
+    }
+
+    function declineSubscriptionRequest(reqId) {
+      const req = state.subscriptionRequests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = 'declined';
+      state.modLog.unshift(`❌ Declined subscription request (${req.planLabel}) from ${req.userName}`);
+      saveState();
+      syncProfileUI();
+      renderAdminLists();
+      showToast(`Declined request from ${req.userName}.`);
+    }
+
+    function syncProfileUI() {
+      const u = state.currentUser;
+      const rank = getTierRank();
+      document.getElementById('top-username').textContent = u.name;
+      const topAv = document.getElementById('top-avatar');
+      renderAvatarContent(topAv, u.avatar, u.name);
+      applyFrameClass(topAv, u.frame);
+
+      const headerSignBtn = document.getElementById('header-signin-btn');
+      headerSignBtn.textContent = u.email ? (u.isOwner ? '👑 Owner' : 'Account') : 'Sign In';
+
+      const planLabel = u.isOwner ? '👑 Royal Owner' : (PLAN_LABELS[u.plan] || 'Listener Free ($0)');
+      document.getElementById('header-plan-pill').textContent = planLabel;
+      document.getElementById('modal-prof-name').textContent = u.name;
+      document.getElementById('modal-prof-badge').textContent = planLabel;
+      document.getElementById('modal-prof-custom-badge').textContent = u.isOwner ? '👑 Founder' : (u.badge || '🎧 Listener');
+      document.getElementById('profile-auth-status').textContent = u.email || 'Not signed in';
+      document.getElementById('profile-auth-action-btn').textContent = u.email ? 'Switch / Sign Out →' : 'Sign In →';
+
+      document.getElementById('owner-admin-btn').classList.toggle('hidden', !u.isOwner);
+      document.getElementById('royal-frame-opt').disabled = !u.isOwner;
+      document.getElementById('solar-banner-btn').textContent = rank >= 1 ? '☀️ Solar' : '🔒 Solar';
+      document.getElementById('nebula-banner-btn').textContent = rank >= 2 ? '🔮 Nebula' : '🔒 Nebula';
+      document.getElementById('galaxy-banner-btn').textContent = rank >= 3 ? '🌌 Galaxy' : '🔒 Galaxy';
+      document.getElementById('solar-frame-opt').disabled = rank < 1;
+      document.getElementById('nebula-frame-opt').disabled = rank < 2;
+      document.getElementById('galaxy-frame-opt').disabled = rank < 3;
+      document.getElementById('solar-badge-opt').disabled = rank < 1;
+      document.getElementById('nebula-badge-opt').disabled = rank < 2;
+      document.getElementById('galaxy-badge-opt').disabled = rank < 3;
+
+      const defaultPlanLabels = {
+        free: 'Listener Free ($0)',
+        artist_free: 'Artist Free ($0)',
+        listener_solar: 'Activate ($3/mo)',
+        listener_nebula: 'Activate ($5/mo)',
+        listener_galaxy: 'Activate ($8/mo)',
+        artist_solar: 'Activate ($6/mo)',
+        artist_nebula: 'Activate ($9/mo)',
+        artist_galaxy: 'Activate ($14/mo)'
+      };
+
+      const currEmail = (u.email || '').trim().toLowerCase();
+      const currName = (u.name || '').trim().toLowerCase();
+
+      Object.keys(PLAN_LABELS).forEach(key => {
+        const btn = document.getElementById(`plan-btn-${key}`);
+        if (!btn) return;
+        const isCurrent = u.plan === key;
+        const isPending = state.subscriptionRequests.some(r =>
+          r.status === 'pending' &&
+          r.planKey === key &&
+          ((currEmail && (r.userEmail || '').toLowerCase() === currEmail) || (currName && (r.userName || '').toLowerCase() === currName))
+        );
+
+        if (isCurrent) {
+          btn.textContent = '✓ Active Plan';
+          btn.classList.add('ring-2', 'ring-emerald-400', 'opacity-100');
+          btn.classList.remove('opacity-75', 'ring-amber-400');
+        } else if (isPending) {
+          btn.textContent = '⏳ Pending Owner Approval';
+          btn.classList.add('ring-2', 'ring-amber-400', 'opacity-100');
+          btn.classList.remove('ring-emerald-400', 'opacity-75');
+        } else {
+          btn.textContent = defaultPlanLabels[key] || PLAN_LABELS[key];
+          btn.classList.remove('ring-2', 'ring-emerald-400', 'ring-amber-400');
+          btn.classList.add('opacity-75');
+        }
+      });
+
+      const pendingOrders = state.bookings.filter(b => b.status !== 'completed').length;
+      const badge = document.getElementById('nav-inbox-badge');
+      if (badge) {
+        badge.textContent = pendingOrders;
+        badge.classList.toggle('hidden', pendingOrders === 0);
+      }
+    }
+
+    function renderTracks() {
+      const q = (document.getElementById('search-tracks').value || '').toLowerCase();
+      const f = document.getElementById('filter-tracks').value;
+      const grid = document.getElementById('tracks-grid');
+      const filtered = state.tracks.filter(t => {
+        const matchQ = t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.genre.toLowerCase().includes(q);
+        const matchF = f === 'all' || t.tier === f;
+        return matchQ && matchF;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full glass rounded-2xl p-6 text-center space-y-1.5 border border-white/10">
+          <p class="text-sm font-extrabold text-white">No tracks available yet</p>
+          <p class="text-xs text-zinc-400">Approved artists can publish MP3/WAV tracks via <span class="text-emerald-300 font-semibold">+ Upload</span>.</p>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(t => {
+        const locked = t.tier === 'vip' && !hasPaidVipAccess();
+        const isPlaying = playingTrackId === t.id && !audioEl.paused;
+        return `
+          <div class="glass animate-card rounded-2xl p-3 flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-white truncate">${t.title}</span>
+                ${t.tier === 'vip' ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold shrink-0">VIP</span>` : ''}
+              </div>
+              <p class="text-[11px] text-indigo-300 truncate">${t.artist} • <span class="text-zinc-400">${t.genre}</span></p>
+            </div>
+            <button onclick="playTrack(${t.id})" class="btn-press shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold ${locked ? 'bg-amber-500/20 text-amber-200 border border-amber-400/30' : 'bg-indigo-600 text-white'}">
+              ${locked ? '🔒 Unlock' : (isPlaying ? '❚❚' : '▶ Play')}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function playTrack(id) {
+      const track = state.tracks.find(t => t.id === id);
+      if (!track) return;
+      if (track.tier === 'vip' && !hasPaidVipAccess()) return openModal('vip-modal');
+      if (playingTrackId === id && !audioEl.paused) {
+        audioEl.pause();
+        updatePlayerUI(track);
+        return renderTracks();
+      }
+      playingTrackId = id;
+      if (track.src) {
+        audioEl.src = track.src;
+        audioEl.play().catch(() => {});
+      }
+      document.getElementById('audio-bar').classList.remove('hidden');
+      updatePlayerUI(track);
+      renderTracks();
+    }
+
+    function updatePlayerUI(track) {
+      document.getElementById('player-title').textContent = track.title;
+      document.getElementById('player-artist').textContent = track.artist;
+      document.getElementById('player-toggle-btn').textContent = !audioEl.paused ? '❚❚' : '▶';
+      document.getElementById('player-eq').classList.toggle('eq-playing', !audioEl.paused);
+    }
+
+    function togglePlay() {
+      if (!playingTrackId) return;
+      if (audioEl.paused) audioEl.play().catch(() => {});
+      else audioEl.pause();
+      const track = state.tracks.find(t => t.id === playingTrackId);
+      if (track) updatePlayerUI(track);
+      renderTracks();
+    }
+
+    audioEl.ontimeupdate = () => {
+      const m = Math.floor(audioEl.currentTime / 60);
+      const s = String(Math.floor(audioEl.currentTime % 60)).padStart(2, '0');
+      document.getElementById('player-time').textContent = `${m}:${s}`;
+    };
+
+    function submitTrackUpload(e) {
+      e.preventDefault();
+      if (!isVerifiedArtistOrOwner()) return showToast('🎤 Only approved Melodixia Artists can publish tracks.');
+      const file = document.getElementById('up-file').files[0];
+      state.tracks.unshift({
+        id: Date.now(),
+        title: document.getElementById('up-title').value.trim(),
+        artist: document.getElementById('up-artist').value.trim(),
+        genre: document.getElementById('up-genre').value.trim() || 'Original',
+        tier: document.getElementById('up-tier').value,
+        src: file ? URL.createObjectURL(file) : ''
+      });
+      saveState();
+      renderTracks();
+      closeModal('upload-modal');
+      e.target.reset();
+      showToast('Track published!');
+    }
+
+    function renderBands() {
+      const grid = document.getElementById('bands-grid');
+      if (!state.bands.length) {
+        grid.innerHTML = `<div class="col-span-full glass rounded-2xl p-6 text-center space-y-1.5 border border-white/10">
+          <p class="text-sm font-extrabold text-white">No bands listed yet</p>
+          <p class="text-xs text-zinc-400">Approved artists can click <span class="text-indigo-300 font-semibold">+ Create Band</span> above.</p>
+        </div>`;
+        return;
+      }
+      grid.innerHTML = state.bands.map(b => `
+        <div class="glass animate-card rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-black text-white">${b.name}</h3>
+              <p class="text-[11px] text-indigo-300">${b.genre}</p>
+            </div>
+            <button onclick="openJoinBandModal(${b.id})" class="btn-press px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold shrink-0">+ Join Band</button>
+          </div>
+          <p class="text-[11px] text-zinc-300">Lineup: ${b.members}</p>
+          <div class="flex items-center justify-between pt-1.5 border-t border-white/10 text-[11px]">
+            <span class="text-amber-300 truncate">Open: ${b.openRole}</span>
+            <span class="text-emerald-300 font-semibold shrink-0">Whish: ${b.whish}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openCreateBandModal() {
+      if (!isVerifiedArtistOrOwner()) {
+        if (hasPendingArtistApplication()) return showToast('⏳ Artist application pending Owner approval.');
+        showToast('🎤 Apply as an Artist first to create a band.');
+        return openModal('apply-modal');
+      }
+      openModal('create-band-modal');
+    }
+
+    function submitCreateBand(e) {
+      e.preventDefault();
+      const founderName = (state.currentUser.name && state.currentUser.name !== 'Guest Listener') ? state.currentUser.name : 'Founder';
+      state.bands.unshift({
+        id: Date.now(),
+        name: document.getElementById('band-name-input').value.trim(),
+        genre: document.getElementById('band-genre-input').value.trim(),
+        members: `${founderName} (Founder)`,
+        openRole: document.getElementById('band-roles-input').value.trim(),
+        whish: document.getElementById('band-whish-input').value.trim()
+      });
+      saveState();
+      renderBands();
+      closeModal('create-band-modal');
+      e.target.reset();
+      showToast('🎸 Band launched!');
+    }
+
+    function openJoinBandModal(bandId) {
+      const band = state.bands.find(b => b.id === bandId);
+      if (!band) return;
+      activeJoinBandId = bandId;
+      document.getElementById('join-band-heading').textContent = `Join ${band.name}`;
+      document.getElementById('join-band-sub').textContent = `Open roles: ${band.openRole}`;
+      openModal('join-band-modal');
+    }
+
+    function submitJoinBand(e) {
+      e.preventDefault();
+      const band = state.bands.find(b => b.id === activeJoinBandId);
+      if (!band) return;
+      const musician = document.getElementById('join-band-member-name').value.trim();
+      const role = document.getElementById('join-band-role-input').value.trim();
+      band.members = `${band.members}, ${musician} (${role})`;
+      saveState();
+      renderBands();
+      closeModal('join-band-modal');
+      e.target.reset();
+      showToast(`🎶 ${musician} joined ${band.name}!`);
+    }
+
+    function renderArtists() {
+      const spotlight = document.getElementById('featured-artist-spotlight');
+      const grid = document.getElementById('artists-grid');
+      if (!state.artists.length) {
+        spotlight.innerHTML = '';
+        grid.innerHTML = `<div class="col-span-full glass rounded-2xl p-6 text-center space-y-1.5 border border-white/10">
+          <p class="text-sm font-extrabold text-white">No artists listed yet</p>
+          <p class="text-xs text-zinc-400">Apply via <span class="text-emerald-300 font-semibold">+ List Profile</span> for Royal Owner approval.</p>
+        </div>`;
+        return;
+      }
+
+      const top = state.artists[0];
+      spotlight.innerHTML = `
+        <div class="glass aurora-border animate-card rounded-2xl p-3.5 space-y-2.5 border border-indigo-400/35">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">✦ Cosmic Spotlight</span>
+              <h3 class="text-sm font-black text-white">${top.name}</h3>
+              <p class="text-[11px] text-zinc-300">${top.role}</p>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold shrink-0">Whish: ${top.whish}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${top.services.map(s => `
+              <button onclick="openBooking('${top.name.replace(/'/g, "\\'")}', '${s.title.replace(/'/g, "\\'")}', '${s.price}', '${top.whish}')" class="btn-press flex items-center justify-between px-3 py-2 rounded-xl bg-obsidian/70 hover:bg-indigo-600/25 border border-white/10 text-xs transition">
+                <span class="text-zinc-100 font-medium">${s.title}</span>
+                <span class="text-emerald-300 font-extrabold">${s.price} →</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      grid.innerHTML = state.artists.slice(1).map(a => `
+        <div class="glass animate-card rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-black text-white">${a.name}</h3>
+              <p class="text-[11px] text-zinc-400">${a.role}</p>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold shrink-0">Whish: ${a.whish}</span>
+          </div>
+          <div class="space-y-1.5">
+            ${a.services.map(s => `
+              <button onclick="openBooking('${a.name.replace(/'/g, "\\'")}', '${s.title.replace(/'/g, "\\'")}', '${s.price}', '${a.whish}')" class="btn-press w-full flex items-center justify-between px-3 py-2 rounded-xl bg-obsidian/65 hover:bg-indigo-600/25 border border-white/10 text-xs transition">
+                <span class="text-zinc-200">${s.title}</span>
+                <span class="text-indigo-300 font-bold">${s.price} →</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openBooking(artist, service, price, whish) {
+      activeBookingContext = { artist, service, price, whish };
+      document.getElementById('book-heading').textContent = `Book: ${service}`;
+      document.getElementById('book-sub').textContent = `Artist: ${artist} • Send ${price} via Whish to ${whish}`;
+      openModal('book-modal');
+    }
+
+    function submitWhishBooking(e) {
+      e.preventDefault();
+      state.bookings.unshift({
+        id: Date.now(),
+        artist: activeBookingContext.artist,
+        service: activeBookingContext.service,
+        price: activeBookingContext.price,
+        client: document.getElementById('book-client-name').value.trim(),
+        tx: document.getElementById('book-whish-tx').value.trim(),
+        brief: document.getElementById('book-brief').value.trim(),
+        status: 'paid_pending_delivery'
+      });
+      saveState();
+      syncProfileUI();
+      renderInboxTab();
+      closeModal('book-modal');
+      e.target.reset();
+      showToast(`Whish order sent to ${activeBookingContext.artist}!`);
+    }
+
+    function submitArtistApply(e) {
+      e.preventDefault();
+      const name = document.getElementById('app-name').value.trim();
+      const email = document.getElementById('app-email').value.trim();
+      state.artistApplications.unshift({
+        id: Date.now(),
+        name,
+        email,
+        genre: document.getElementById('app-genre').value.trim(),
+        whish: document.getElementById('app-whish').value.trim(),
+        service: document.getElementById('app-service').value.trim(),
+        price: document.getElementById('app-price').value.trim(),
+        bio: document.getElementById('app-bio').value.trim(),
+        requestedPlan: pendingArtistPlanAfterForm || '',
+        status: 'pending'
+      });
+      pendingArtistPlanAfterForm = null;
+      state.currentUser.hasArtistForm = true;
+      saveState();
+      syncProfileUI();
+      closeModal('apply-modal');
+      e.target.reset();
+      showToast('⏳ Artist application sent to Royal Owner!');
+    }
+
+    function approveArtistApp(appId) {
+      const app = state.artistApplications.find(a => a.id === appId);
+      if (!app) return;
+      app.status = 'approved';
+      const normEmail = (app.email || '').trim().toLowerCase();
+      const normName = (app.name || '').trim().toLowerCase();
+      if (normEmail && !state.approvedArtistEmails.includes(normEmail)) state.approvedArtistEmails.push(normEmail);
+      if (normName && !state.approvedArtistNames.includes(normName)) state.approvedArtistNames.push(normName);
+
+      state.artists.unshift({
+        id: Date.now(),
+        name: app.name,
+        email: app.email,
+        role: `${app.genre} • Verified Melodixia Artist`,
+        whish: app.whish,
+        services: [{ title: app.service, price: app.price }]
+      });
+
+      const uName = (state.currentUser.name || '').trim().toLowerCase();
+      const uEmail = (state.currentUser.email || '').trim().toLowerCase();
+      if ((uName && normName === uName) || (uEmail && normEmail === uEmail)) {
+        state.currentUser.isApprovedArtist = true;
+        state.currentUser.hasArtistForm = true;
+      }
+
+      state.modLog.unshift(`✅ Approved artist application for ${app.name}`);
+      saveState();
+      syncProfileUI();
+      renderArtists();
+      renderAdminLists();
+      showToast(`✅ ${app.name} approved as an Artist!`);
+    }
+
+    function declineArtistApp(appId) {
+      const app = state.artistApplications.find(a => a.id === appId);
+      if (!app) return;
+      app.status = 'declined';
+      state.modLog.unshift(`❌ Declined artist application for ${app.name}`);
+      saveState();
+      renderAdminLists();
+      showToast(`Declined ${app.name}'s application.`);
+    }
+
+    function submitRefundRequest(e) {
+      e.preventDefault();
+      state.refundRequests.unshift({
+        id: Date.now(),
+        userName: state.currentUser.name || 'Guest Listener',
+        userEmail: state.currentUser.email || '',
+        phone: document.getElementById('ref-phone').value.trim(),
+        amount: document.getElementById('ref-amount').value.trim(),
+        reason: document.getElementById('ref-reason').value.trim(),
+        status: 'pending'
+      });
+      saveState();
+      e.target.reset();
+      showToast('48-Hour Whish Refund request submitted.');
+    }
+
+    function renderInboxTab() {
+      const pendingOrders = state.bookings.filter(b => b.status !== 'completed');
+      const completedOrders = state.bookings.filter(b => b.status === 'completed');
+      document.getElementById('main-inbox-summary').textContent = `${pendingOrders.length} Pending • ${completedOrders.length} Delivered`;
+      document.getElementById('main-inbox-pending-count').textContent = `${pendingOrders.length} Pending`;
+      document.getElementById('main-inbox-completed-count').textContent = `${completedOrders.length} Completed`;
+
+      document.getElementById('main-inbox-pending-list').innerHTML = pendingOrders.length ? pendingOrders.map(o => `
+        <div class="p-3 rounded-xl bg-nebula/85 border border-amber-400/25 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-white">${o.service} <span class="text-indigo-300">for ${o.artist}</span> <span class="text-emerald-300">(${o.price || 'Paid'})</span></div>
+              <div class="text-[11px] text-zinc-300">Client: ${o.client}</div>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 font-bold">Whish Ref: ${o.tx}</span>
+          </div>
+          <p class="text-[11px] text-zinc-300 bg-obsidian/70 p-2 rounded-lg">"${o.brief}"</p>
+          <button onclick="completeOrder(${o.id})" class="btn-press px-3 py-1.5 rounded-lg bg-emerald-500 text-obsidian text-[11px] font-extrabold">✓ Mark Delivered</button>
+        </div>
+      `).join('') : '<p class="text-[11px] text-zinc-400">No pending service orders.</p>';
+
+      document.getElementById('main-inbox-completed-list').innerHTML = completedOrders.length ? completedOrders.map(o => `
+        <div class="p-3 rounded-xl bg-nebula/80 border border-emerald-400/20 flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-white">${o.service} (${o.artist} → ${o.client})</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">✓ Delivered</span>
+        </div>
+      `).join('') : '<p class="text-[11px] text-zinc-400">No completed deliveries yet.</p>';
+    }
+
+    function completeOrder(orderId) {
+      const order = state.bookings.find(b => b.id === orderId);
+      if (!order) return;
+      order.status = 'completed';
+      saveState();
+      syncProfileUI();
+      renderInboxTab();
+      showToast('Order marked as delivered!');
+    }
+
+    function renderAdminLists() {
+      const whishInput = document.getElementById('admin-whish-number-input');
+      if (whishInput) whishInput.value = state.ownerWhishNumber || '70 669 606';
+
+      const pendingSubReqs = state.subscriptionRequests.filter(r => r.status === 'pending');
+      document.getElementById('admin-sub-req-count').textContent = `${pendingSubReqs.length} Pending`;
+
+      document.getElementById('admin-sub-requests').innerHTML = state.subscriptionRequests.length ? state.subscriptionRequests.map(r => `
+        <div class="bg-nebula/85 p-2.5 rounded-xl border border-amber-400/25 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-extrabold text-white truncate">${r.userName} <span class="text-amber-300">→ ${r.planLabel}</span></div>
+            <div class="text-[10px] text-zinc-400 truncate">Email: ${r.userEmail} • Whish Ref: <span class="text-emerald-300 font-bold">${r.whishTx}</span></div>
+          </div>
+          ${r.status === 'pending' ? `
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="approveSubscriptionRequest(${r.id})" class="btn-press px-2.5 py-1 rounded-lg bg-emerald-500 text-obsidian text-[11px] font-extrabold">✓ Confirm Payment &amp; Activate</button>
+              <button onclick="declineSubscriptionRequest(${r.id})" class="btn-press px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[11px] font-bold">✕</button>
+            </div>
+          ` : `<span class="text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${r.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${r.status === 'approved' ? '✓ ACTIVATED' : '✕ DECLINED'}</span>`}
+        </div>
+      `).join('') : '<p class="text-zinc-500">No subscription payment requests yet.</p>';
+
+      const pendingApps = state.artistApplications.filter(a => a.status === 'pending');
+      document.getElementById('admin-app-count').textContent = `${pendingApps.length} Pending`;
+
+      document.getElementById('admin-artist-apps').innerHTML = state.artistApplications.length ? state.artistApplications.map(a => `
+        <div class="bg-nebula/85 p-2.5 rounded-xl border border-white/10 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-white">${a.name} <span class="text-[11px] text-indigo-300">• ${a.genre}</span></div>
+            <div class="text-[10px] text-zinc-400">Whish: ${a.whish} • Service: ${a.service} (${a.price})</div>
+          </div>
+          ${a.status === 'pending' ? `
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="approveArtistApp(${a.id})" class="btn-press px-2.5 py-1 rounded-lg bg-emerald-500 text-obsidian text-[11px] font-extrabold">✓ Accept</button>
+              <button onclick="declineArtistApp(${a.id})" class="btn-press px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[11px] font-bold">✕</button>
+            </div>
+          ` : `<span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${a.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${a.status.toUpperCase()}</span>`}
+        </div>
+      `).join('') : '<p class="text-zinc-500">No artist applications yet.</p>';
+
+      document.getElementById('admin-mod-log').innerHTML = state.modLog.length
+        ? state.modLog.slice(0, 6).map(m => `<div class="bg-nebula/70 px-2.5 py-1.5 rounded-lg border border-white/5 text-zinc-200">${m}</div>`).join('')
+        : '<p class="text-zinc-500">No recent owner actions.</p>';
+    }
+
+    syncProfileUI();
+    renderTracks();
+    renderBands();
+    renderArtists();
+    renderInboxTab();
+    switchTab(state.activeTab || 'discover');
+  </script>
+</body>
+</html>
