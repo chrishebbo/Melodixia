@@ -835,6 +835,16 @@
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_SDyAaFBrtdIPOyhm8eZbhA_mOkmhhBO';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const WHISH_RECEIVER_NUMBER = '70 669 606';
+    async function checkMelodixiaCloud() {
+  const { data, error } = await sb.from('tracks').select('id').limit(1);
+  if (error) {
+    console.warn('Melodixia Supabase check:', error.message);
+    return false;
+  }
+  console.log('Melodixia Supabase connected:', data);
+  return true;
+    }
+    
     
     const OWNER_EMAIL = 'chrishebboofficial@gmail.com';
     const OWNER_PASS = 'Chrisso12737';
